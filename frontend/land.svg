@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" fill="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="100%"><stop stop-color="#c4e3d1"/><stop offset=".63" stop-color="#fff2bb"/></linearGradient>
+<g id="tree"><path stroke="#254f38" stroke-width="4" d="M0 0v-42"/><path fill="#185641" d="M0-8Q-22-7 0-80Q22-7 0-8"/><path fill="#43804e" d="M0-8Q-22-7 0-80"/></g>
+<g id="bird" stroke="#386451" stroke-width="1.8" stroke-linecap="round"><path d="M0 0q6 0 9 5q3-6 10-7"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h600v270H0z"/>
+<circle fill="#fff5cb" cx="426" cy="85" r="52"/>
+<path fill="#fff" opacity=".6" d="M160 70q16-14 31-10q28-34 53-3q22-4 39 13M470 48q14-12 32-10q19-27 45-1q25-2 35 11"/>
+<use href="#bird" x="322" y="50"/><use href="#bird" x="350" y="37"/><use href="#bird" x="357" y="64"/>
+<path fill="#96bb89" d="M0 170Q135 68 260 117T600 74v196H0"/>
+<path fill="#608f62" d="M0 160Q183 182 312 124Q400 85 515 125L600 98v172H0"/>
+<path fill="#acc363" d="M0 134Q156 103 301 155Q439 194 600 110v160H0"/>
+<use href="#tree" transform="translate(520 155) scale(1.2)"/><use href="#tree" transform="translate(546 154) scale(.83)"/>
+<use href="#tree" transform="translate(356 163) scale(.88)"/><use href="#tree" transform="translate(334 162) scale(.62)"/>
+<path fill="#fdf0c5" d="M412 160v-39l26-20 26 21v42"/><path fill="#dac189" d="M464 122h34v40h-34z"/>
+<path fill="#ad5131" d="M405 124l33-29h36l31 29h-44l-23-20-24 20"/><path fill="#633e28" d="M429 160v-25h16v25M476 133h11v11h-11"/>
+<path fill="#f6cf71" d="M0 189Q170 111 413 158L600 181v89H0"/>
+<path fill="#447f48" d="M212 270Q274 163 600 129v141"/>
+<path stroke="#96ba53" stroke-width="9" d="M297 270Q356 175 600 140M372 270Q433 187 600 157M453 270Q498 206 600 182M526 270Q555 231 600 219"/>
+<path fill="#fff0b3" d="M203 270Q260 200 436 160Q301 204 262 270"/>
+<path fill="#18563e" d="M0 152Q208 163 411 270H0"/>
+<path stroke="#609847" stroke-width="11" d="M0 165Q160 169 356 270M0 182Q142 193 267 270M0 208Q96 211 176 270"/>
+<use href="#tree" transform="translate(176 199) scale(1.4)"/><use href="#tree" transform="translate(211 208) scale(.95)"/>
+</svg>
