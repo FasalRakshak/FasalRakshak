@@ -19,3 +19,9 @@ Final batch output recorded 10 passed in 4.78 seconds. No test warnings. Product
 
 Also passed setup.bat in the prepared environment, train_models.bat and independent evaluation, pip check, start.bat with browser opening suppressed, root HTTP 200, health and schema. Live Open-Meteo smoke returned five dates for Pune coordinates. No guarantee of provider availability. SHA-256 matched all four original CSVs and report. No fresh-machine install or public deployment tested.
 Launcher regression test uses isolated ports to verify fallback and a second launch. Full backend run passed 11 tests. Also verified start.bat with a running instance on 8000 and browser opening suppressed.
+
+## Glass interface regression, 15 December 2026
+
+run_tests.bat passed 11 backend tests, TypeScript checking, Vite production build and Chrome checks at 1440 and 390 px. The browser runner uses a temporary SQLite database and blocks external traffic. It visits Overview, Farms, Plan, Manage, Monitor, Predict, Act, Assess, Reports and Administration at both widths, including the unlocked model dashboard. Screenshots are in the ignored reference folder. The overview also passed header and page-width checks at 320, 680, 768, 901, 1024 and 1280 px.
+
+Additional checks cover expense pinning, keyboard rainfall selection, closing the alert dialog with Escape, mobile menu dismissal, temporary reference cancellation and confirmed removal, and report download. Screenshot inspection found narrow selectors, long-page background seams and a wrapped tablet wordmark. All three were corrected and the suite rerun. Physical phones, assistive technology certification and other browser engines remain untested. Live weather was not called during this offline regression.

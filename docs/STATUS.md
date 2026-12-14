@@ -19,3 +19,4 @@ git log -1 --oneline
 Open http://127.0.0.1:8000. Use a second terminal for Invoke-RestMethod http://127.0.0.1:8000/api/health. Stop with Ctrl+C. For a new installation follow SETUP.md. Do not retrain on startup. Prioritize regional review and licensed field validation for a future version.
 Team distribution added after handover. Use FIRST_RUN.bat for the built Windows ZIP and setup.bat for source development. See docs/SETUP.md.
 Launcher update verified against the running server. Repeated starts reuse the existing app. An unrelated busy port triggers fallback. All 11 backend tests passed.
+15 Dec 2026. UI refresh complete after c1d4155. See DESIGN_SYSTEM.md. All ten screens verified on Chrome at desktop and mobile widths, 11 backend tests and the production build passed. Run .\run_tests.bat to repeat. Refresh any previously open tab to load the new assets.

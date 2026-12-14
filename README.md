@@ -10,3 +10,5 @@ A local, single-user agricultural decision-support application for a B.Tech mino
 - [Viva guide](docs/VIVA.md) and [current status](docs/STATUS.md)
 
 Only crop ranking uses ML. The rice calendar is indicative. Weather flags use reference rules. Yield and price are scenario inputs. Local expert review is needed before agricultural use. Do not expose the server publicly.
+
+See [the interface guide](docs/DESIGN_SYSTEM.md) for navigation, responsive layouts, charts and accessibility controls.

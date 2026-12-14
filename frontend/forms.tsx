@@ -40,6 +40,38 @@ export const profile: Spec[] = [
   ["ph", "Soil pH?", "number", 0, 14],
 ];
 export function Fields({ fields, data = {} }: { fields: Spec[]; data?: Row }) {
+  if (fields === profile) {
+    return (
+      <>
+        <fieldset>
+          <legend>Farm details</legend>
+          <Fields fields={fields.slice(0, 9)} data={data} />
+        </fieldset>
+        <fieldset>
+          <legend>Weather coordinates</legend>
+          <Fields fields={fields.slice(9, 11)} data={data} />
+        </fieldset>
+        <fieldset>
+          <legend>Soil measurements</legend>
+          <Fields fields={fields.slice(11)} data={data} />
+        </fieldset>
+      </>
+    );
+  }
+  if (fields.length > 4 && fields[0][0] === "yield_rate") {
+    return (
+      <>
+        <fieldset>
+          <legend>Yield and sale price</legend>
+          <Fields fields={fields.slice(0, 4)} data={data} />
+        </fieldset>
+        <fieldset>
+          <legend>Expenses for the whole farm</legend>
+          <Fields fields={fields.slice(4)} data={data} />
+        </fieldset>
+      </>
+    );
+  }
   return (
     <div className="fields">
       {fields.map(([k, l, t, min = 0, max = 1e9]) => {

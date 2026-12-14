@@ -2,7 +2,23 @@ import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import { api, profile, Fields, values, type Row, type Spec } from "./forms";
 import "@fontsource-variable/manrope";
+import "./system.css";
 import "./style.css";
+import { Modal, Weather, RainChart, Spending } from "./glass";
+import {
+  Bell,
+  ChartPie,
+  ClipboardCheck,
+  ArrowUpRight,
+  TriangleAlert,
+  CircleDollarSign,
+  LockKeyhole,
+  Layers3,
+  ListChecks,
+  Tractor,
+  Wheat,
+  CloudRain,
+} from "lucide-react";
 import {
   Sprout,
   LayoutDashboard,
@@ -115,11 +131,29 @@ function App() {
     [success, ok] = useState(""),
     [adding, add] = useState(false),
     [demo, fill] = useState(false);
+  const [panel, setPanel] = useState<"alerts" | "remove" | null>(null);
+  const [removeName, setRemoveName] = useState("");
+  const close = () => setPanel(null);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        toggle(false);
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLButtonElement>("header .mobile")?.focus(),
+        );
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.querySelector<HTMLButtonElement>("aside .mobile")?.focus();
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menu]);
   const go = (n: number) => {
     if (n !== 9) {
       setInfo(undefined);
       setToken("");
     }
+    close();
     show(n);
     toggle(false);
     fail("");
@@ -205,7 +239,10 @@ function App() {
   const profileCard = (
     <article>
       <div className="row">
-        <h2>{!f || adding ? "Create a farm" : "Edit farm"}</h2>
+        <h2>
+          <LandPlot />
+          {!f || adding ? "Create a farm" : "Edit farm"}
+        </h2>
         {!f || adding ? (
           <button className="soft" onClick={() => fill(!demo)}>
             {demo ? "Clear example" : "Use example inputs"}
@@ -250,35 +287,15 @@ function App() {
       )}
     </article>
   );
-  const hero = (
-    <section className="hero">
-      <small>
-        <Leaf size={16} /> {f ? f.season + " season" : "Your farm workspace"}
-      </small>
-      <h1>{f ? f.name : "Welcome to FasalRakshak"}</h1>
-      <p>
-        {f ? (
-          <>
-            <MapPin size={16} /> {f.district}, {f.state} · {f.area} {f.unit}
-          </>
-        ) : (
-          "From choosing a crop to estimating your harvest, keep every field decision in one place."
-        )}
-      </p>
-      {f && (
-        <button onClick={() => go(c ? 3 : 2)}>
-          {c ? "View cultivation plan" : "Find suitable crops"}{" "}
-          <ArrowRight size={17} />
-        </button>
-      )}
-    </section>
-  );
   const ranking = (r: Row) => (
-    <article key={r.id}>
+    <article key={r.id} className="ranking">
       <small>
         {day(r.stamp)} · {r.data.season} · {r.data.model}
       </small>
-      <h2>Ranked candidates</h2>
+      <h2>
+        <Layers3 />
+        Ranked candidates
+      </h2>
       <p>
         {Object.entries(r.data.inputs)
           .map(([k, v]) => k + " " + v)
@@ -287,9 +304,13 @@ function App() {
       {r.data.choices.map((a: Row, i: number) => (
         <div className="candidate" key={a.crop}>
           <b>
-            {i + 1}. {a.crop}
+            <em>{i + 1}</em>
+            {a.crop}
           </b>
           <strong>{(a.score * 100).toFixed(1)}% model support</strong>
+          <div className="track">
+            <div style={{ width: a.score * 100 + "%" }} />
+          </div>
           <p>
             Typical training row (medians) · pH {a.median.ph} ·{" "}
             {a.median.temperature} °C · {a.median.humidity}% humidity ·{" "}
@@ -322,13 +343,21 @@ function App() {
   const planning = (
     <>
       <article>
-        <h2>Soil & climate</h2>
-        <p>
-          {["N", "P", "K", "ph"]
-            .map((k) => k + " " + (f?.[k] ?? "missing"))
-            .join(" · ")}{" "}
+        <h2>
+          <Sprout />
+          Soil & climate
+        </h2>
+        <div className="soil">
+          {["N", "P", "K", "ph"].map((k, i) => (
+            <div key={k}>
+              <span>
+                {["Nitrogen", "Phosphorus", "Potassium", "Soil pH"][i]}
+              </span>
+              <b>{f?.[k] ?? "Missing"}</b>
+            </div>
+          ))}
           {next(1)}
-        </p>
+        </div>
         <p>
           Enter representative climate inputs. The benchmark does not specify
           nutrient units or rainfall duration. Avoid substituting today’s rain.
@@ -398,19 +427,7 @@ function App() {
   );
   const weatherInfo = (a: Row) =>
     a ? (
-      <>
-        <h2>
-          {a.temperature} °C · {a.humidity}% RH
-        </h2>
-        <p>
-          {a.rain} mm rain (
-          {a.source === "Manual" ? "past 24 h" : "current interval"}) · Wind{" "}
-          {a.wind == null ? "unknown" : a.wind + " km/h"}
-          <br />
-          {a.source} · {a.location || a.lat + ", " + a.lon} ·{" "}
-          {a.time.slice(0, 16).replace("T", " ")} IST
-        </p>
-      </>
+      <Weather data={a} />
     ) : (
       <p>No saved weather. Fetch a forecast or enter a reading in Monitor.</p>
     );
@@ -454,7 +471,10 @@ function App() {
         {next(4)}
       </article>
       <article>
-        <h2>Activity reminders</h2>
+        <h2>
+          <CalendarDays />
+          Activity reminders
+        </h2>
         <p>
           {pending.length} open · Mark a task complete after checking the field.
         </p>
@@ -488,7 +508,10 @@ function App() {
     <>
       <article>
         <div className="row">
-          <h2>Latest saved weather</h2>
+          <h2>
+            <CloudSun />
+            Latest saved weather
+          </h2>
           <button
             disabled={busy}
             onClick={() => run(() => save("weather", {}), "Forecast loaded")}
@@ -527,7 +550,10 @@ function App() {
         </details>
       </article>
       <article>
-        <h2>Crop observations</h2>
+        <h2>
+          <ClipboardCheck />
+          Crop observations
+        </h2>
         {form(
           [
             [
@@ -553,7 +579,10 @@ function App() {
         {next(5)}
       </article>
       <article>
-        <h2>Historical rainfall</h2>
+        <h2>
+          <CloudRain />
+          Historical rainfall
+        </h2>
         <p>
           India, 1901–2015 · Annual subdivision totals, assumed mm. Gaps
           indicate unavailable records. Choose the region manually.
@@ -582,35 +611,7 @@ function App() {
                 <option key={k}>{k}</option>
               ))}
             </select>
-            <div className="bars">
-              {Array.from({ length: 115 }, (_, i) => {
-                const v = rain[region].find(
-                  (x: number[]) => x[0] === 1901 + i,
-                )?.[1];
-                return (
-                  <div
-                    key={i}
-                    title={1901 + i + " · " + (v ?? "missing")}
-                    style={{
-                      height:
-                        ((v || 0) /
-                          Math.max(
-                            ...rain[region].map((x: number[]) => x[1]),
-                          )) *
-                          100 +
-                        "%",
-                    }}
-                  />
-                );
-              })}
-            </div>
-            <div className="row">
-              1901{" "}
-              <span>
-                Peak {Math.max(...rain[region].map((x: number[]) => x[1]))} mm
-              </span>
-              2015
-            </div>
+            <RainChart key={region} rows={rain[region]} />
           </>
         )}
       </article>
@@ -626,7 +627,10 @@ function App() {
             <small>
               {plan.crop} · {schedule.stage}
             </small>
-            <h2>{act ? "Options to review" : "Weather & field checks"}</h2>
+            <h2>
+              {act ? <Lightbulb /> : <ShieldCheck />}
+              {act ? "Options to review" : "Weather & field checks"}
+            </h2>
             <p>
               {alert.status} Only heavy daily rain and reports of standing water
               are screened. No disease diagnosis or damage forecast.
@@ -648,13 +652,16 @@ function App() {
               <small>
                 {day(a.day)} · {a.stage}
               </small>
-              <h2>{a.title}</h2>
+              <h2>
+                <TriangleAlert />
+                {a.title}
+              </h2>
               <p>
                 {a.reason} <a href={a.source}>IMD reference</a>
               </p>
               {act && (
                 <>
-                  <h3>{a.action}</h3>
+                  <h3 className="action">{a.action}</h3>
                   <p>
                     <a href={a.guide}>Regional advisory examples</a> · Local
                     suitability requires confirmation. You decide what to do.
@@ -710,13 +717,11 @@ function App() {
             </div>
           ))}
         </div>
-        {expenses.map((k) => (
-          <div className="expense" key={k}>
-            {k}
-            <meter min={0} max={a.cost || 1} value={a.costs[k]} />
-            {money(a.costs[k])}
-          </div>
-        ))}
+        <h3 className="sub">
+          <ChartPie />
+          Expense breakdown
+        </h3>
+        <Spending estimate={a} />
       </>
     );
   }
@@ -724,6 +729,7 @@ function App() {
     <>
       <article>
         <h2>
+          <ChartNoAxesCombined />
           Harvest scenario · {f?.area} {f?.unit}
         </h2>
         <p>
@@ -761,7 +767,10 @@ function App() {
       </article>
       {estimate && (
         <article>
-          <h2>Latest estimate</h2>
+          <h2>
+            <ChartNoAxesCombined />
+            Latest estimate
+          </h2>
           {outcome(estimate)}
           <p>
             ROI needs nonzero costs and break-even price needs production.
@@ -811,6 +820,7 @@ function App() {
       <article>
         <div className="row">
           <h2>
+            <NotebookText />
             {f.name} · {plan.crop}
           </h2>
           <button onClick={download}>
@@ -852,82 +862,207 @@ function App() {
       {!estimate && next(7)}
     </>
   );
+  const hero = (
+    <section className="hero">
+      <div className="identity">
+        <small>
+          <Leaf size={15} />
+          {f ? f.season + " season" : "Your farm workspace"}
+        </small>
+        <h1>{f ? f.name : "Welcome to FasalRakshak"}</h1>
+        <p>
+          {f ? (
+            <>
+              <MapPin size={17} />
+              {f.district}, {f.state}
+              <span className="sep" />
+              <LandPlot size={17} />
+              {f.area} {f.unit}
+            </>
+          ) : (
+            "Plan your crop, record field conditions and estimate your harvest in one place."
+          )}
+        </p>
+        {f && (
+          <button onClick={() => go(c ? 3 : 2)}>
+            {c ? "View cultivation plan" : "Find suitable crops"}
+            <ArrowRight size={16} />
+          </button>
+        )}
+      </div>
+      {wx && <Weather data={wx} onOpen={() => go(4)} />}
+    </section>
+  );
+  const completed = tasks.length - pending.length;
   const dashboard = (
     <>
       {hero}
-      <div className="grid">
+      <div className="metrics">
         {[
-          [
-            "Selected crop",
-            plan?.crop || "Choose your crop",
-            c
+          {
+            label: "Selected crop",
+            icon: Wheat,
+            value: plan?.crop || "Choose a crop",
+            desc: c
               ? schedule.stage + " · Indicative stage"
-              : "Rank crops with soil and climate data.",
-            c ? 3 : 2,
-          ],
-          [
-            "Latest recommendation",
-            rank?.data.choices[0].crop || "Awaiting inputs",
-            rank
-              ? "Benchmark ranking · " + day(rank.stamp)
-              : "No ranking saved for this farm.",
-            2,
-          ],
-          [
-            "Weather",
-            wx
-              ? wx.temperature + " °C · " + wx.humidity + "% RH"
-              : "No weather saved",
-            wx
-              ? wx.source +
-                " · " +
-                wx.time.slice(0, 16).replace("T", " ") +
-                " IST"
-              : "Save a forecast or manual reading.",
-            4,
-          ],
-          [
-            "Field checks",
-            alert
-              ? risks.length === 1
-                ? "1 alert"
-                : risks.length + " alerts"
-              : "Awaiting data",
-            alert?.status || "Select a cycle to review risks.",
-            5,
-          ],
-          [
-            "Next activity",
-            pending[0]?.title || "No open tasks",
-            pending.length
-              ? day(pending[0].due) + " · " + pending.length + " open"
-              : "Plan activities by sowing date.",
-            3,
-          ],
-          [
-            "Estimated net",
-            estimate ? money(estimate.net) : "No estimate yet",
-            estimate
-              ? "Farmer scenario · " +
-                estimate.kg.toLocaleString("en-IN") +
-                " kg"
-              : "Compare sale revenue and costs.",
-            7,
-          ],
-        ].map(([label, value, desc, n]: any) => {
-          const Icon = icons[n];
-          return (
-            <article key={label}>
-              <small>
-                <Icon size={19} />
-                {label}
-              </small>
-              <h2>{value}</h2>
-              <p>{desc}</p>
-              {next(n)}
-            </article>
-          );
-        })}
+              : "Compare soil and climate inputs",
+            target: c ? 3 : 2,
+          },
+          {
+            label: "Field alerts",
+            icon: risks.length ? TriangleAlert : ShieldCheck,
+            value: c
+              ? risks.length + " alert" + (risks.length === 1 ? "" : "s")
+              : "Awaiting cycle",
+            desc:
+              risks[0]?.title ||
+              (wx ? "Review weather checks" : "No weather saved"),
+            target: c ? 5 : 2,
+          },
+          {
+            label: "Estimated net",
+            icon: CircleDollarSign,
+            value: estimate ? money(estimate.net) : "No estimate",
+            desc: estimate
+              ? estimate.kg.toLocaleString("en-IN") + " kg · Farmer scenario"
+              : "Enter yield, price and costs",
+            target: c ? 7 : 2,
+          },
+        ].map(({ label, icon: Icon, value, desc, target }, i) => (
+          <button
+            key={label}
+            className={"metric glass tone" + i}
+            onClick={() => go(target)}
+          >
+            <span className="tile">
+              <Icon />
+            </span>
+            <span className="metricText">
+              {label}
+              <b>{value}</b>
+              <span>{desc}</span>
+            </span>
+            <ArrowUpRight size={17} />
+          </button>
+        ))}
+      </div>
+      <div className="panels">
+        <article>
+          <div className="row">
+            <h2>
+              <ListChecks />
+              Upcoming activities
+            </h2>
+            {next(c ? 3 : 2)}
+          </div>
+          {tasks.length > 0 ? (
+            <>
+              <div className="row progressText">
+                {completed} of {tasks.length} completed{" "}
+                <b>{Math.round((100 * completed) / tasks.length)}%</b>
+              </div>
+              <div className="track">
+                <div
+                  style={{ width: (100 * completed) / tasks.length + "%" }}
+                />
+              </div>
+              {pending.slice(0, 3).map((t) => (
+                <button
+                  className="upcoming"
+                  key={t.title + t.due}
+                  onClick={() => go(3)}
+                >
+                  <time>
+                    {day(t.due).split(" ")[0]}
+                    <span>{day(t.due).split(" ")[1]}</span>
+                  </time>
+                  <span>
+                    {t.title}
+                    <span>
+                      {t.due <= w!.today ? "Due · " : ""}
+                      {day(t.due)}
+                    </span>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+              {!pending.length && <p>All activities complete.</p>}
+            </>
+          ) : (
+            <p>
+              Select a crop and sowing date to start your activity calendar.
+            </p>
+          )}
+        </article>
+        <article>
+          <div className="row">
+            <h2>
+              <ChartPie />
+              Expense breakdown
+            </h2>
+            {next(c ? 7 : 2)}
+          </div>
+          {estimate ? (
+            <Spending estimate={estimate} />
+          ) : (
+            <p>
+              Save a harvest scenario in Assess to compare your six expense
+              categories.
+            </p>
+          )}
+        </article>
+        <article>
+          <div className="row">
+            <h2>
+              <Sprout />
+              Latest recommendation
+            </h2>
+            {next(2)}
+          </div>
+          {rank ? (
+            <>
+              <p>{day(rank.stamp)} · Benchmark model support</p>
+              {rank.data.choices.map((a: Row) => (
+                <div className="candidate" key={a.crop}>
+                  <b>{a.crop}</b>
+                  <strong>{(a.score * 100).toFixed(1)}%</strong>
+                  <div className="track">
+                    <div style={{ width: a.score * 100 + "%" }} />
+                  </div>
+                </div>
+              ))}
+              <p>Seasonal suitability has not been evaluated.</p>
+            </>
+          ) : (
+            <p>Enter climate details in Plan to rank candidate crops.</p>
+          )}
+        </article>
+        <article>
+          <div className="row">
+            <h2>
+              <CloudRain />
+              Field conditions
+            </h2>
+            {next(c ? 4 : 2)}
+          </div>
+          {wx ? (
+            <>
+              <p>{alert.status}</p>
+              <p>
+                {obs.length
+                  ? day(obs[0].stamp) +
+                    " · " +
+                    obs[0].data.condition +
+                    " · " +
+                    obs[0].data.note
+                  : "No observations recorded."}
+              </p>
+              {forecast}
+            </>
+          ) : (
+            weatherInfo(wx)
+          )}
+        </article>
       </div>
     </>
   );
@@ -943,7 +1078,10 @@ function App() {
   }
   const m = info?.model;
   const admin = !info ? (
-    <article>
+    <article className="access">
+      <div className="tile">
+        <LockKeyhole />
+      </div>
       <h2>Administrator access</h2>
       <p>Use the private key in data/admin.key on this computer.</p>
       {form([["key", "Administrator key", "password"]], "Unlock", (v) =>
@@ -954,7 +1092,10 @@ function App() {
     <>
       <article>
         <div className="row">
-          <h2>System settings</h2>
+          <h2>
+            <Settings2 />
+            System settings
+          </h2>
           <button
             className="soft"
             onClick={() => {
@@ -982,7 +1123,10 @@ function App() {
         </label>
       </article>
       <article>
-        <h2>Dataset inventory</h2>
+        <h2>
+          <Layers3 />
+          Dataset inventory
+        </h2>
         <p>
           Match compares the current file with its recorded hash. Provenance
           still requires independent review.
@@ -1001,7 +1145,10 @@ function App() {
         ))}
       </article>
       <article>
-        <h2>Model evaluation</h2>
+        <h2>
+          <ChartNoAxesCombined />
+          Model evaluation
+        </h2>
         <p>
           {m.winner} selected by five-fold macro F1 on 1,760 rows. Other columns
           use 440 stratified test rows. Precision, recall and F1 are macro
@@ -1043,7 +1190,7 @@ function App() {
         {Object.entries(m.importance).map(([k, v]: any) => (
           <div key={k} className="expense">
             {k}
-            <meter value={v} />
+            <meter aria-label={k} value={v} />
             {(100 * v).toFixed(1)}%
           </div>
         ))}
@@ -1091,7 +1238,10 @@ function App() {
         </p>
       </article>
       <article>
-        <h2>Dataset & advisory register</h2>
+        <h2>
+          <NotebookText />
+          Dataset & advisory register
+        </h2>
         <p>
           Reuse a name to update its note. Entries record manual review only.
           Published rules and raw files remain unchanged.
@@ -1110,12 +1260,10 @@ function App() {
             {x.name} · {x.note} · {x.verified ? "Reviewed" : "Pending"}
             <button
               className="soft"
-              onClick={() =>
-                confirm("Remove this register entry?") &&
-                run(() =>
-                  change("references?name=" + encodeURIComponent(x.name)),
-                )
-              }
+              onClick={() => {
+                setRemoveName(x.name);
+                setPanel("remove");
+              }}
             >
               Remove
             </button>
@@ -1139,7 +1287,15 @@ function App() {
   };
   return (
     <div className="shell">
-      <aside className={menu ? "open" : ""}>
+      {menu && (
+        <button
+          tabIndex={-1}
+          className="scrim"
+          aria-label="Dismiss navigation"
+          onClick={() => toggle(false)}
+        />
+      )}
+      <aside aria-label="Workspace navigation" className={menu ? "open" : ""}>
         <div className="brand">
           <Sprout />
           FasalRakshak
@@ -1165,6 +1321,7 @@ function App() {
                 </small>
               )}
               <button
+                aria-current={page === i ? "page" : undefined}
                 className={page === i ? "active" : ""}
                 disabled={busy}
                 onClick={() => go(i)}
@@ -1177,38 +1334,92 @@ function App() {
           );
         })}
         <footer>
-          <i /> Local workspace
+          <span className="avatar">
+            {f?.farmer?.slice(0, 1).toUpperCase() || <Tractor />}
+          </span>
+          <div>
+            <b>{f?.farmer || "FasalRakshak"}</b>
+            <span>
+              <i />
+              Local workspace
+            </span>
+          </div>
         </footer>
       </aside>
-      <main>
+      <main inert={menu} data-page={pages[page]}>
         <header>
           <button
             className="mobile"
+            aria-expanded={menu}
             aria-label="Navigation"
             onClick={() => toggle(true)}
           >
             <Menu />
           </button>
           <h2>{titles[page]}</h2>
+          <span className="today">
+            <CalendarDays size={16} />
+            {w?.today ? day(w.today) : "Local workspace"}
+          </span>
           {id > 0 && (
-            <select
-              aria-label="Selected farm"
-              value={id}
-              disabled={busy}
-              onChange={(e) => {
-                const n = +e.target.value;
-                run(async () => {
-                  await load(n);
-                  go(0);
-                });
-              }}
+            <div className="switchers">
+              {c && page !== 1 && page !== 9 && (
+                <select
+                  title={
+                    "Cycle #" +
+                    c.id +
+                    " · " +
+                    plan.crop +
+                    " · " +
+                    day(plan.sowing) +
+                    " · " +
+                    plan.season
+                  }
+                  aria-label="Viewed cycle"
+                  value={c.id}
+                  disabled={busy}
+                  onChange={(e) => cycle(+e.target.value)}
+                >
+                  {w?.cycles.map((a: Row) => (
+                    <option key={a.id} value={a.id}>
+                      #{a.id} · {a.plan.crop} · {day(a.plan.sowing)} ·{" "}
+                      {a.plan.season}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {id > 0 && (
+                <select
+                  title={f?.name}
+                  aria-label="Selected farm"
+                  value={id}
+                  disabled={busy}
+                  onChange={(e) => {
+                    const n = +e.target.value;
+                    run(async () => {
+                      await load(n);
+                      go(0);
+                    });
+                  }}
+                >
+                  {farms.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.profile.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+          {c && (
+            <button
+              className="icon bell"
+              aria-label="View alerts"
+              onClick={() => setPanel("alerts")}
             >
-              {farms.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.profile.name}
-                </option>
-              ))}
-            </select>
+              <Bell size={20} />
+              {risks.length > 0 && <i />}
+            </button>
           )}
         </header>
         <div className="content" key={page + "-" + id + "-" + c?.id}>
@@ -1222,24 +1433,6 @@ function App() {
           )}
           {success && <p role="status">{success}</p>}
           {busy && <progress />}
-          {c && page !== 1 && page !== 9 && (
-            <div className="row context">
-              <small>Active view</small>
-              <select
-                aria-label="Viewed cycle"
-                value={c.id}
-                disabled={busy}
-                onChange={(e) => cycle(+e.target.value)}
-              >
-                {w?.cycles.map((a: Row) => (
-                  <option key={a.id} value={a.id}>
-                    #{a.id} · {a.plan.crop} · {day(a.plan.sowing)} ·{" "}
-                    {a.plan.season}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
           {!f && page !== 9 ? (
             !busy && (
               <>
@@ -1258,6 +1451,46 @@ function App() {
           )}
         </div>
       </main>
+      {panel === "alerts" && (
+        <Modal close={close} title="Field alerts">
+          {risks.map((a, i) => (
+            <div key={i} className="line">
+              <b>
+                {day(a.day)} · {a.title}
+              </b>
+              <p>{a.reason}</p>
+            </div>
+          ))}
+          <p>{alert?.status}</p>
+          <button onClick={() => go(5)}>
+            Review risk assessment <ArrowRight size={16} />
+          </button>
+        </Modal>
+      )}
+      {panel === "remove" && (
+        <Modal close={close} title="Remove reference?">
+          <p>
+            Remove “{removeName}” from the review register? The raw dataset
+            stays unchanged.
+          </p>
+          <div className="row">
+            <button className="soft" onClick={close}>
+              Cancel
+            </button>
+            <button
+              className="danger"
+              onClick={() => {
+                close();
+                run(() =>
+                  change("references?name=" + encodeURIComponent(removeName)),
+                );
+              }}
+            >
+              Remove reference
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

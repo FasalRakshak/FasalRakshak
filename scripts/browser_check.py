@@ -43,10 +43,13 @@ with sync_playwright() as pw:
         page.set_default_timeout(4000)
 
         def check():
-            page.wait_for_timeout(150)
+            page.wait_for_timeout(300)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 page.locator("header").inner_text()
             )
+            assert page.locator("header").bounding_box()["height"] < 165
+            if page.locator(".brand").is_visible():
+                assert page.locator(".brand").bounding_box()["height"] < 55
             assert not errors, errors
 
         def shot(label):
@@ -57,7 +60,7 @@ with sync_playwright() as pw:
             page.get_by_role("button", name=t, exact=True).first.click()
 
         def nav(t):
-            if width < 900:
+            if width <= 900:
                 click("Navigation")
             page.locator("aside button").filter(
                 has_text=re.compile("^" + t)
@@ -74,6 +77,11 @@ with sync_playwright() as pw:
 
         page.goto(f"http://127.0.0.1:{port}/")
         if width == 1440:
+            page.set_viewport_size(dict(width=390, height=844))
+            see("Create a farm")
+            check()
+            page.screenshot(path="reference/welcome390.png", full_page=True)
+            page.set_viewport_size(dict(width=1440, height=930))
             see("Create a farm")
             shot("welcome")
             click("Use example inputs")
@@ -112,12 +120,12 @@ with sync_playwright() as pw:
             for k, v in dict(
                 yield_rate=3,
                 price=20,
-                seed=50000,
-                fertilizer=0,
-                labour=0,
-                irrigation=0,
-                transport=0,
-                other=0,
+                seed=5000,
+                fertilizer=10000,
+                labour=20000,
+                irrigation=5000,
+                transport=5000,
+                other=5000,
             ).items():
                 fill(k, v)
             click("Calculate & save")
@@ -129,6 +137,26 @@ with sync_playwright() as pw:
             page.reload()
         see("70,000")
         shot("overview")
+        if width == 1440:
+            for size in (320, 680, 768, 901, 1024, 1280):
+                page.set_viewport_size(dict(width=size, height=900))
+                check()
+                page.screenshot(path=f"reference/width{size}.png")
+            page.set_viewport_size(dict(width=width, height=930))
+        click("View alerts")
+        expect(page.get_by_role("dialog")).to_be_visible()
+        shot("alerts")
+        page.keyboard.press("Escape")
+        expect(page.get_by_role("dialog")).not_to_be_visible()
+        page.locator(".legend button").first.click()
+        expect(page.locator(".legend button").first).to_have_attribute(
+            "aria-pressed", "true"
+        )
+        if width == 390:
+            click("Navigation")
+            shot("menu")
+            page.keyboard.press("Escape")
+            check()
         for tab in [
             "Farms",
             "Plan",
@@ -141,11 +169,32 @@ with sync_playwright() as pw:
             "Administration",
         ]:
             nav(tab)
+            shot(tab)
+            if tab == "Monitor":
+                click("View archive")
+                chart = page.get_by_role("slider", name="Annual rainfall year")
+                chart.press("Home")
+                expect(chart).to_have_attribute("aria-valuetext", re.compile("^1901"))
+                shot("archive")
         fill("key", "browser-test")
         click("Unlock")
         see("Model evaluation")
         page.locator("summary").filter(has_text="Confusion matrix").click()
         shot("admin")
+        if width == 1440:
+            fill("name", "UI test reference")
+            fill("note", "Temporary test record")
+            click("Save reference")
+            see("UI test reference")
+            click("Remove")
+            expect(page.get_by_role("dialog")).to_be_visible()
+            click("Cancel")
+            see("UI test reference")
+            click("Remove")
+            click("Remove reference")
+            expect(page.get_by_role("button", name="Remove", exact=True)).to_have_count(
+                0
+            )
         click("Lock")
         see("Administrator access")
         if width == 390:

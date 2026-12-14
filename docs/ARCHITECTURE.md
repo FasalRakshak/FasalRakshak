@@ -18,7 +18,7 @@ flowchart LR
 
 The data layer stores original files and farm records. Preparation checks inputs, feature order and training ranges. The decision layer computes candidates, reference dates, weather flags and finances. Presentation combines these with dated assumptions.
 
-- frontend/forms.tsx handles transport, input definitions and common fields. main.tsx assembles navigation, dashboard, six views, history, text export and administrator views. style.css and land.svg supply responsive design and local illustration.
+- frontend/forms.tsx handles transport, input definitions and common fields. main.tsx assembles navigation, dashboard, six views, history, text export and administrator views. system.css and style.css define the glass interface. glass.tsx contains reusable charts, weather panels and dialogs. See DESIGN_SYSTEM.md for interaction patterns.
 - backend/main.py owns schemas, persistence, routes, inference, policy and calculations. field.py isolates reference stages, external weather, archive and risk evaluation. backend/tests uses temporary SQLite.
 - ml/audit.py and train.py are offline commands. reports stores their JSON evidence. ml/models holds the ignored fitted pipeline.
 - scripts contains launch, build and compiled browser tests. reference holds private report copies and local test evidence.
