@@ -1,0 +1,687 @@
+{
+  "Crop_recommendation.csv": {
+    "rows": 2200,
+    "columns": 8,
+    "missing": 0,
+    "duplicates": 0,
+    "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e",
+    "fields": {
+      "N": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 137,
+        "range": [
+          0.0,
+          140.0
+        ]
+      },
+      "P": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 117,
+        "range": [
+          5.0,
+          145.0
+        ]
+      },
+      "K": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 73,
+        "range": [
+          5.0,
+          205.0
+        ]
+      },
+      "temperature": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 2200,
+        "range": [
+          8.825674745,
+          43.67549305
+        ]
+      },
+      "humidity": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 2200,
+        "range": [
+          14.25803981,
+          99.98187601
+        ]
+      },
+      "ph": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 2200,
+        "range": [
+          3.504752314,
+          9.93509073
+        ]
+      },
+      "rainfall": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 2200,
+        "range": [
+          20.21126747,
+          298.5601175
+        ]
+      },
+      "label": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 22,
+        "range": null
+      }
+    },
+    "checks": {
+      "rice": 100,
+      "maize": 100,
+      "chickpea": 100,
+      "kidneybeans": 100,
+      "pigeonpeas": 100,
+      "mothbeans": 100,
+      "mungbean": 100,
+      "blackgram": 100,
+      "lentil": 100,
+      "pomegranate": 100,
+      "banana": 100,
+      "mango": 100,
+      "grapes": 100,
+      "watermelon": 100,
+      "muskmelon": 100,
+      "apple": 100,
+      "orange": 100,
+      "papaya": 100,
+      "coconut": 100,
+      "cotton": 100,
+      "jute": 100,
+      "coffee": 100
+    }
+  },
+  "Custom_Crops_yield_Historical_Dataset.csv": {
+    "rows": 50765,
+    "columns": 20,
+    "missing": 0,
+    "duplicates": 0,
+    "sha256": "93a098b11794d47e29da268b600d81c95a7266dd4678d3672de2468ea3538933",
+    "fields": {
+      "Dist Code": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 311,
+        "range": [
+          1.0,
+          917.0
+        ]
+      },
+      "Year": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 52,
+        "range": [
+          1966.0,
+          2017.0
+        ]
+      },
+      "State Code": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 20,
+        "range": [
+          1.0,
+          20.0
+        ]
+      },
+      "State Name": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 20,
+        "range": null
+      },
+      "Dist Name": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 311,
+        "range": null
+      },
+      "Crop": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 4,
+        "range": null
+      },
+      "Area_ha": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 12668,
+        "range": [
+          10.0,
+          1154230.0
+        ]
+      },
+      "Yield_kg_per_ha": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 32127,
+        "range": [
+          0.28,
+          58363.64
+        ]
+      },
+      "N_req_kg_per_ha": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 34925,
+        "range": [
+          0.00756,
+          1050.54552
+        ]
+      },
+      "P_req_kg_per_ha": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 33883,
+        "range": [
+          0.00336,
+          583.6364
+        ]
+      },
+      "K_req_kg_per_ha": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 35222,
+        "range": [
+          0.00756,
+          1050.54552
+        ]
+      },
+      "Total_N_kg": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 39159,
+        "range": [
+          9.18,
+          80375238.06000002
+        ]
+      },
+      "Total_P_kg": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 38621,
+        "range": [
+          4.08,
+          38580114.268800005
+        ]
+      },
+      "Total_K_kg": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 39685,
+        "range": [
+          9.18,
+          70730209.49280001
+        ]
+      },
+      "Temperature_C": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 4,
+        "range": [
+          20.0,
+          28.0
+        ]
+      },
+      "Humidity_%": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 4,
+        "range": [
+          60.0,
+          80.0
+        ]
+      },
+      "pH": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 2,
+        "range": [
+          6.0,
+          6.5
+        ]
+      },
+      "Rainfall_mm": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 4,
+        "range": [
+          600.0,
+          1200.0
+        ]
+      },
+      "Wind_Speed_m_s": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 4,
+        "range": [
+          1.5,
+          3.0
+        ]
+      },
+      "Solar_Radiation_MJ_m2_day": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 4,
+        "range": [
+          16.0,
+          22.0
+        ]
+      }
+    },
+    "checks": {
+      "chickpea": {
+        "N": [
+          0.018
+        ],
+        "P": [
+          0.01
+        ],
+        "K": [
+          0.018
+        ],
+        "distinct_climate_rows": 1
+      },
+      "cotton": {
+        "N": [
+          0.027
+        ],
+        "P": [
+          0.012
+        ],
+        "K": [
+          0.027
+        ],
+        "distinct_climate_rows": 1
+      },
+      "maize": {
+        "N": [
+          0.027
+        ],
+        "P": [
+          0.012
+        ],
+        "K": [
+          0.017
+        ],
+        "distinct_climate_rows": 1
+      },
+      "rice": {
+        "N": [
+          0.025
+        ],
+        "P": [
+          0.012
+        ],
+        "K": [
+          0.022
+        ],
+        "distinct_climate_rows": 1
+      }
+    }
+  },
+  "district wise rainfall normal.csv": {
+    "rows": 641,
+    "columns": 19,
+    "missing": 0,
+    "duplicates": 0,
+    "sha256": "4e48318212980786c60a727b1b69f07d6844391040ea376e6a7ed8de5933b484",
+    "fields": {
+      "STATE_UT_NAME": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 35,
+        "range": null
+      },
+      "DISTRICT": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 637,
+        "range": null
+      },
+      "JAN": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 301,
+        "range": [
+          0.0,
+          144.5
+        ]
+      },
+      "FEB": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 309,
+        "range": [
+          0.0,
+          229.6
+        ]
+      },
+      "MAR": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 349,
+        "range": [
+          0.0,
+          367.9
+        ]
+      },
+      "APR": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 372,
+        "range": [
+          0.0,
+          554.4
+        ]
+      },
+      "MAY": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 457,
+        "range": [
+          0.9,
+          733.7
+        ]
+      },
+      "JUN": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 547,
+        "range": [
+          3.8,
+          1476.2
+        ]
+      },
+      "JUL": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 570,
+        "range": [
+          11.6,
+          1820.9
+        ]
+      },
+      "AUG": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 569,
+        "range": [
+          14.1,
+          1522.1
+        ]
+      },
+      "SEP": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 543,
+        "range": [
+          8.6,
+          826.3
+        ]
+      },
+      "OCT": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 507,
+        "range": [
+          3.1,
+          517.7
+        ]
+      },
+      "NOV": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 349,
+        "range": [
+          1.2,
+          475.1
+        ]
+      },
+      "DEC": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 263,
+        "range": [
+          0.0,
+          297.7
+        ]
+      },
+      "ANNUAL": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 591,
+        "range": [
+          94.6,
+          7229.3
+        ]
+      },
+      "Jan-Feb": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 399,
+        "range": [
+          0.0,
+          335.3
+        ]
+      },
+      "Mar-May": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 511,
+        "range": [
+          1.5,
+          1256.5
+        ]
+      },
+      "Jun-Sep": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 592,
+        "range": [
+          39.6,
+          5228.0
+        ]
+      },
+      "Oct-Dec": {
+        "dtype": "float64",
+        "missing": 0,
+        "unique": 524,
+        "range": [
+          5.6,
+          1048.5
+        ]
+      }
+    },
+    "checks": {}
+  },
+  "rainfall in india 1901-2015.csv": {
+    "rows": 4116,
+    "columns": 19,
+    "missing": 134,
+    "duplicates": 0,
+    "sha256": "635c98a69f07e6ab028414d2411a1e3b4c9ac4b7a5ee4748701a32297d939de7",
+    "fields": {
+      "SUBDIVISION": {
+        "dtype": "object",
+        "missing": 0,
+        "unique": 36,
+        "range": null
+      },
+      "YEAR": {
+        "dtype": "int64",
+        "missing": 0,
+        "unique": 115,
+        "range": [
+          1901.0,
+          2015.0
+        ]
+      },
+      "JAN": {
+        "dtype": "float64",
+        "missing": 4,
+        "unique": 802,
+        "range": [
+          0.0,
+          583.7
+        ]
+      },
+      "FEB": {
+        "dtype": "float64",
+        "missing": 3,
+        "unique": 898,
+        "range": [
+          0.0,
+          403.5
+        ]
+      },
+      "MAR": {
+        "dtype": "float64",
+        "missing": 6,
+        "unique": 978,
+        "range": [
+          0.0,
+          605.6
+        ]
+      },
+      "APR": {
+        "dtype": "float64",
+        "missing": 4,
+        "unique": 1234,
+        "range": [
+          0.0,
+          595.1
+        ]
+      },
+      "MAY": {
+        "dtype": "float64",
+        "missing": 3,
+        "unique": 1731,
+        "range": [
+          0.0,
+          1168.6
+        ]
+      },
+      "JUN": {
+        "dtype": "float64",
+        "missing": 5,
+        "unique": 2722,
+        "range": [
+          0.4,
+          1609.9
+        ]
+      },
+      "JUL": {
+        "dtype": "float64",
+        "missing": 7,
+        "unique": 3050,
+        "range": [
+          0.0,
+          2362.8
+        ]
+      },
+      "AUG": {
+        "dtype": "float64",
+        "missing": 4,
+        "unique": 2913,
+        "range": [
+          0.0,
+          1664.6
+        ]
+      },
+      "SEP": {
+        "dtype": "float64",
+        "missing": 6,
+        "unique": 2632,
+        "range": [
+          0.1,
+          1222.0
+        ]
+      },
+      "OCT": {
+        "dtype": "float64",
+        "missing": 7,
+        "unique": 1939,
+        "range": [
+          0.0,
+          948.3
+        ]
+      },
+      "NOV": {
+        "dtype": "float64",
+        "missing": 11,
+        "unique": 1239,
+        "range": [
+          0.0,
+          648.9
+        ]
+      },
+      "DEC": {
+        "dtype": "float64",
+        "missing": 10,
+        "unique": 801,
+        "range": [
+          0.0,
+          617.5
+        ]
+      },
+      "ANNUAL": {
+        "dtype": "float64",
+        "missing": 26,
+        "unique": 3712,
+        "range": [
+          62.3,
+          6331.1
+        ]
+      },
+      "Jan-Feb": {
+        "dtype": "float64",
+        "missing": 6,
+        "unique": 1220,
+        "range": [
+          0.0,
+          699.5
+        ]
+      },
+      "Mar-May": {
+        "dtype": "float64",
+        "missing": 9,
+        "unique": 2262,
+        "range": [
+          0.0,
+          1745.8
+        ]
+      },
+      "Jun-Sep": {
+        "dtype": "float64",
+        "missing": 10,
+        "unique": 3683,
+        "range": [
+          57.4,
+          4536.9
+        ]
+      },
+      "Oct-Dec": {
+        "dtype": "float64",
+        "missing": 13,
+        "unique": 2389,
+        "range": [
+          0.0,
+          1252.5
+        ]
+      }
+    },
+    "checks": {}
+  }
+}

@@ -89,4 +89,58 @@ def edit(fid:int,p:Profile,s:DB)->FarmView:
 
 def serve():
  if Path('frontend/dist').exists():app.mount('/',StaticFiles(directory='frontend/dist',html=True))
+
+from functools import lru_cache
+import joblib
+import pandas as pd
+@lru_cache
+def model():return joblib.load('ml/models/crop.joblib')
+def report():return json.loads(Path('reports/model.json').read_text())
+class Climate(Input):
+ temperature:float=Field(ge=-60,le=65)
+ humidity:float=Field(ge=0,le=100)
+ rainfall:float=Field(ge=0,le=10000)
+def record(s,fid,kind,data,cid=None):
+ e=Entry(farm=fid,cycle=cid,kind=kind,data=data,stamp=now().isoformat(timespec='seconds'))
+ s.add(e);s.commit();return e
+class EntryView(BaseModel):
+ id:int
+ kind:str
+ stamp:str
+ data:dict
+ cycle:int|None
+@app.post('/api/farms/{fid}/recommend')
+def recommend(fid:int,p:Climate,s:DB)->EntryView:
+ f=get(s,Farm,fid).profile
+ x={k:f[k] for k in ['N','P','K','ph']}|p.model_dump()
+ if None in x.values():raise HTTPException(422,'Complete N, P, K and pH in Farms before ranking crops.')
+ info=report()
+ outside=[k for k,(lo,hi) in info['ranges'].items() if not lo<=x[k]<=hi]
+ if outside:raise HTTPException(422,'Outside training ranges. Check '+', '.join(outside)+' and units.')
+ m=model()
+ scores=m.predict_proba(pd.DataFrame([x],columns=m.feature_names_in_))[0]
+ choices=[dict(crop=str(m.classes_[i]),score=float(scores[i]),median=info['medians'][m.classes_[i]]) for i in scores.argsort()[::-1][:3] if scores[i]>0]
+ return record(s,fid,'ranking',dict(inputs=x,season=f['season'],choices=choices,model=info['winner']))
+class Selection(Input):
+ ranking:int
+ crop:Text
+ sowing:date=Field(ge=date(1900,1,1),le=date(2100,12,31))
+class CycleView(BaseModel):
+ id:int
+ plan:dict
+@app.post('/api/farms/{fid}/cycles')
+def start(fid:int,p:Selection,s:DB)->CycleView:
+ e=get(s,Entry,p.ranking)
+ if e.farm!=fid or e.kind!='ranking' or p.crop not in [a['crop'] for a in e.data['choices']]:raise HTTPException(422,'Select a candidate from this farm')
+ cycle=Cycle(farm=fid,plan=p.model_dump(mode='json')|dict(season=e.data['season']))
+ s.add(cycle);s.commit();return cycle
+class Workspace(BaseModel):
+ profile:Profile
+ cycles:list[CycleView]
+ entries:list[EntryView]
+ today:date
+ ranges:dict
+@app.get('/api/farms/{fid}')
+def workspace(fid:int,s:DB)->Workspace:
+ return Workspace(profile=get(s,Farm,fid).profile,cycles=[CycleView.model_validate(x,from_attributes=True) for x in s.scalars(select(Cycle).where(Cycle.farm==fid).order_by(Cycle.id.desc()))],entries=[EntryView.model_validate(x,from_attributes=True) for x in s.scalars(select(Entry).where(Entry.farm==fid).order_by(Entry.id.desc()))],today=now().date(),ranges=report()['ranges'])
 serve()
