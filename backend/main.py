@@ -63,22 +63,20 @@ class Setting(Base):
 
 
 Base.metadata.create_all(engine)
-app = FastAPI(title="FasalRakshak")
-app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
-)
 
 
-@app.middleware("http")
-async def local_only(request: Request, call_next):
+def local_only(request: Request):
     if (
         request.method not in ("GET", "HEAD", "OPTIONS")
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
-        from fastapi.responses import JSONResponse
+        raise HTTPException(403, "Use the local workspace")
 
-        return JSONResponse({"detail": "Use the local workspace"}, status_code=403)
-    return await call_next(request)
+
+app = FastAPI(title="FasalRakshak", dependencies=[Depends(local_only)])
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+)
 
 
 def db():

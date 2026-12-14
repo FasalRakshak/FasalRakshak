@@ -234,3 +234,19 @@ def test_isolation():
         ).status_code
         == 422
     )
+
+
+def test_reopen_database():
+    import subprocess
+    import sys
+
+    url, j = plant()
+    script = """
+from backend.main import app
+from fastapi.testclient import TestClient
+import sys
+result = TestClient(app).get(sys.argv[1]).json()
+assert result['cycles'][0]['id'] == int(sys.argv[2])
+assert result['entries'][0]['data']['choices'][0]['crop'] == 'rice'
+"""
+    subprocess.run([sys.executable, "-c", script, url, str(j)], check=True, timeout=45)
