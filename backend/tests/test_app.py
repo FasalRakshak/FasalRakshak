@@ -59,3 +59,18 @@ def test_risk():
   if n: assert 'drainage' in a[0]['action']
  c.post(f'/api/cycles/{j}/notes',json=dict(condition='Standing water',note='Review'))
  assert len(alerts()['risks'])==2
+
+budget=dict(yield_rate=3,yield_unit='t/ha',price=20,price_unit='INR/kg',seed=50000,labour=0,fertilizer=0,irrigation=0,transport=0,other=0)
+def test_finance():
+ url,j=plant()
+ def post(**kw):return c.post(f'/api/cycles/{j}/estimates',json=dict(budget,**kw))
+ a=post().json()['data']
+ assert (a['kg'],a['cost'],a['revenue'],a['net'],a['roi'])==(6000,50000,120000,70000,140)
+ assert post(yield_rate=0).json()['data']['breakeven'] is None
+ assert post(seed=0).json()['data']['roi'] is None
+ assert post(price=0).json()['data']['net']==-50000
+ assert post(price=-1).status_code==422
+ assert post(price_unit='INR/quintal',price=2000,yield_unit='quintal/ha',yield_rate=30).json()['data']['net']==70000
+ c.put(url,json=dict(farm,unit='acre'))
+ assert abs(post().json()['data']['kg']-2428.11385)<.001
+ assert post(yield_unit='kg/acre').json()['data']['kg']==6

@@ -193,4 +193,32 @@ def history()->dict:
 
 
 
+
+from decimal import Decimal
+class Estimate(Input):
+ yield_rate:float=Field(ge=0,le=1000000)
+ yield_unit:Literal['t/ha','kg/ha','quintal/ha','kg/acre']
+ price:Value
+ price_unit:Literal['INR/kg','INR/quintal','INR/tonne']
+ seed:Value
+ fertilizer:Value
+ labour:Value
+ irrigation:Value
+ transport:Value
+ other:Value
+def calculate(f,p):
+ area=Decimal(str(f['area']))
+ factor=Decimal('0.40468564224')
+ ha=area if f['unit']=='ha' else area*factor
+ rate=Decimal(str(p.yield_rate))
+ kg=(area if f['unit']=='acre' else area/factor)*rate if p.yield_unit=='kg/acre' else ha*rate*{'t/ha':1000,'kg/ha':1,'quintal/ha':100}[p.yield_unit]
+ revenue=kg*Decimal(str(p.price))/{'INR/kg':1,'INR/quintal':100,'INR/tonne':1000}[p.price_unit]
+ costs={k:v for k,v in p.model_dump().items() if k in ('seed','fertilizer','labour','irrigation','transport','other')}
+ cost=sum(Decimal(str(x)) for x in costs.values())
+ net=revenue-cost
+ return dict(inputs=p.model_dump(),area=f['area'],unit=f['unit'],costs=costs,kg=float(kg),cost=float(cost),revenue=float(revenue),net=float(net),roi=float(net*100/cost) if cost else None,breakeven=float(cost/kg) if kg else None)
+@app.post('/api/cycles/{cid}/estimates')
+def estimates(cid:int,p:Estimate,s:DB)->EntryView:
+ c=get(s,Cycle,cid)
+ return record(s,c.farm,'estimate',calculate(get(s,Farm,c.farm).profile,p),cid)
 serve()

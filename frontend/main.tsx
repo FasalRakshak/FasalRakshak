@@ -85,9 +85,32 @@ function advice(act:boolean){return c&&<><article><small>{plan.crop} · {schedul
 {weatherInfo(wx)}<p>{obs.length?day(obs[0].stamp)+' · '+obs[0].data.condition+' · '+obs[0].data.note:'No observations recorded.'}</p>{next(4)}</article>
 {risks.map((a,i)=><article className="notice" key={i}><small>{day(a.day)} · {a.stage}</small><h2>{a.title}</h2><p>{a.reason} <a href={a.source}>IMD reference</a></p>{act&&<><h3>{a.action}</h3><p><a href={a.guide}>Regional advisory examples</a> · Local suitability requires confirmation. You decide what to do.</p>{next(3)}</>}</article>)}
 {!risks.length&&<article><h3>No alerts from available inputs</h3><p>Continue recording field changes and check local advisories.</p></article>}{next(act?7:6)}</>}
+const expenses=['seed','fertilizer','labour','irrigation','transport','other']
+const estimate=latest('estimate')
+function outcome(a:Row){return <><p>{a.area} {a.unit} × {a.inputs.yield_rate} {a.inputs.yield_unit} at {a.inputs.price} {a.inputs.price_unit} · Units converted before calculation.</p><div className="numbers">{Object.entries({'Production':a.kg.toLocaleString('en-IN')+' kg','Revenue':money(a.revenue),'Total expenses':money(a.cost),'Net outcome':money(a.net),'ROI':a.roi==null?'Undefined':a.roi.toFixed(2)+'%','Break-even / kg':a.breakeven==null?'Undefined':money(a.breakeven)}).map(([k,v])=><div key={k}><small>{k}</small><h3>{v as string}</h3></div>)}</div>
+{expenses.map(k=><div className="expense" key={k}>{k}<meter min={0} max={a.cost||1} value={a.costs[k]}/>{money(a.costs[k])}</div>)}</>}
+const finance=<><article><h2>Harvest scenario · {f?.area} {f?.unit}</h2><p>Use the whole cultivated area from Farms. Enter a yield assumption and costs in rupees, including zero where appropriate. This calculator assumes the full harvest sells at one price. A quintal is 100 kg.</p>
+{form([['yield_rate','Expected yield','number',0,1000000],['yield_unit','Yield unit',['t/ha','kg/ha','quintal/ha','kg/acre']],['price','Selling price','number'],['price_unit','Price unit',['INR/kg','INR/quintal','INR/tonne']],...expenses.map((k):Spec=>[k,k[0].toUpperCase()+k.slice(1)+' (₹)','number'])],'Calculate & save',v=>save('estimates',v),estimate?.inputs,String(hist.length))}</article>
+{estimate&&<article><h2>Latest estimate</h2>{outcome(estimate)}<p>ROI needs nonzero costs and break-even price needs production. Actual yield and sale prices can vary.</p>{next(8)}</article>}</>
+const selected=entries.find(x=>x.id===plan?.ranking)?.data
+function download(){
+const text=['FasalRakshak | '+f.name+' | '+w?.today,plan.crop+' · '+plan.season+' · '+plan.sowing+' · '+schedule.stage,'Ranking reflects a benchmark only. Local suitability and season unverified. Calendar indicative only. Check weather timestamps. Advisory options require local review. Estimates assume sale of all production and farmer-entered yield. Monetary amounts in INR, production in kg, ROI in %, break-even in INR/kg.',JSON.stringify({currentProfile:f,plan,selected,schedule,tasks,alert,history:hist},null,2)].join('\n\n')
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='FasalRakshak-cycle-'+c.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const reports=c&&<><article><div className="row"><h2>{f.name} · {plan.crop}</h2><button onClick={download}><Download size={16}/>Download summary</button></div>
+<p>{plan.season} · Sowing {day(plan.sowing)} · {schedule.stage} (indicative) · {pending.length} open tasks</p><p>Benchmark candidates · {selected?.choices.map((x:Row)=>x.crop).join(', ')} · Season suitability untested.</p>{weatherInfo(wx)}
+<p>{obs.length} observations · {risks.length} alerts · {alert.status}</p>{risks.map(x=><p key={x.title+x.day}>{x.reason} {x.action}</p>)}
+<p>Export contains farm details and field notes. Keep it private. Saved scenarios use the area at entry and assume all production sells.</p></article>{hist.filter(x=>x.kind==='estimate').map(x=><article key={x.id}><h2>Estimate · {day(x.stamp)}</h2>{outcome(x.data)}</article>)}{!estimate&&next(7)}</>
+const dashboard=<>{hero}<div className="grid">{[
+['Selected crop',plan?.crop||'Choose your crop',c?schedule.stage+' · Indicative stage':'Rank crops with soil and climate data.',c?3:2],
+['Latest recommendation',rank?.data.choices[0].crop||'Awaiting inputs',rank?'Benchmark ranking · '+day(rank.stamp):'No ranking saved for this farm.',2],
+['Weather',wx?wx.temperature+' °C · '+wx.humidity+'% RH':'No weather saved',wx?wx.source+' · '+wx.time.slice(0,16).replace('T',' ')+' IST':'Save a forecast or manual reading.',4],
+['Field checks',risks.length+' alerts',alert?.status||'Select a cycle to review risks.',5],
+['Next activity',pending[0]?.title||'No open tasks',pending.length?day(pending[0].due)+' · '+pending.length+' open':'Plan activities by sowing date.',3],
+['Estimated net',estimate?money(estimate.net):'No estimate yet',estimate?'Farmer scenario · '+estimate.kg.toLocaleString('en-IN')+' kg':'Compare sale revenue and costs.',7]
+].map(([label,value,desc,n]:any)=>{const Icon=icons[n];return <article key={label}><small><Icon size={19}/>{label}</small><h2>{value}</h2><p>{desc}</p>{next(n)}</article>})}</div></>
 /* modules */
-const dashboard=<>{hero}<div className="grid">{[plan?.crop||'No crop selected',rank?.data.choices[0].crop||'No ranking yet'].map((x,i)=><article key={i}><small>{i?'Top candidate':'Selected crop'}</small><h2>{x}</h2>{next(i||!c?2:3)}</article>)}</div></>
-const modules=[dashboard,profileCard,planning,advice(false),advice(true),manage,monitor]
+/* dashboard */
+const modules=[dashboard,profileCard,planning,finance,reports,advice(false),advice(true),manage,monitor]
 return <div className="shell"><aside className={menu?'open':''}><div className="brand"><Sprout/>FasalRakshak<button className="mobile" aria-label="Close" onClick={()=>toggle(false)}><X/></button></div>
 {pages.map((p,i)=>{const Icon=icons[i];return <div key={p}>{[0,2,8].includes(i)&&<small>{i===0?'Workspace':i===2?'Crop cycle':'Records & tools'}</small>}<button className={page===i?'active':''} onClick={()=>go(i)}><Icon size={19}/>{p}{caption[i]&&<span>{caption[i]}</span>}</button></div>})}<footer><i/> Local workspace</footer></aside>
 <main><header><button className="mobile" aria-label="Navigation" onClick={()=>toggle(true)}><Menu/></button><h2>{titles[page]}</h2>{id>0&&<select aria-label="Selected farm" value={id} disabled={busy} onChange={e=>{const n=+e.target.value;run(async()=>{await load(n);go(0)})}}>{farms.map(x=><option key={x.id} value={x.id}>{x.profile.name}</option>)}</select>}</header>
@@ -97,6 +120,8 @@ return <div className="shell"><aside className={menu?'open':''}><div className="
 {!f&&page!==9?(!busy&&<>{hero}{profileCard}</>):page>=3&&page<=8&&!c?<article><h2>Start a crop cycle</h2><p>Select a crop and sowing date in Plan first.</p>{next(2)}</article>:modules[page]}
 </div></main></div>}
 createRoot(document.getElementById('root')!).render(<App/>)
+
+
 
 
 
