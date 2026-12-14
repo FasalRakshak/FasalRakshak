@@ -1215,8 +1215,8 @@ function App() {
                         style={{
                           background: v
                             ? i === j
-                              ? "#cdeec8"
-                              : "#ffdba0"
+                              ? "#32ce9080"
+                              : "#d0792d9c"
                             : "",
                         }}
                         key={j}
@@ -1356,7 +1356,13 @@ function App() {
           >
             <Menu />
           </button>
-          <h2>{titles[page]}</h2>
+          <h2>
+            {page === 0
+              ? titles[page]
+              : page === 9
+                ? "Workspace settings"
+                : pages[page]}
+          </h2>
           <span className="today">
             <CalendarDays size={16} />
             {w?.today ? day(w.today) : "Local workspace"}
@@ -1423,6 +1429,11 @@ function App() {
           )}
         </header>
         <div className="content" key={page + "-" + id + "-" + c?.id}>
+          {page > 0 && (f || page === 9) && (
+            <div className="pageHeading">
+              <h1>{titles[page]}</h1>
+            </div>
+          )}
           {error && (
             <p role="alert">
               {error}{" "}

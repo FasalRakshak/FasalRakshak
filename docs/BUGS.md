@@ -14,3 +14,4 @@
 
 No unresolved critical defect in the tested demonstration. External source access, field efficacy and regional calibration remain outside this test result.
 Responsive UI regressions resolved during the redesign. Long selector labels at phone widths now have a separate header row, the sidebar brand fits at 901 px and the background covers the full document.
+Liquid Glass review identified horizontal overflow at 680 px from a percentage-based title shadow. Limited its right extent to 8 px. The suite now checks actual scrolled viewports to avoid misleading full-page captures of a fixed background.

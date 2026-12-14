@@ -88,12 +88,12 @@ export function Weather({ data, onOpen }: { data: Row; onOpen?: () => void }) {
 }
 
 const colors = [
-  "#08765c",
-  "#41b39c",
-  "#e9ad4b",
-  "#779556",
-  "#5584af",
-  "#9671a7",
+  "#54ebae",
+  "#61d8e9",
+  "#ffcb69",
+  "#c3ed7c",
+  "#90afff",
+  "#d5abff",
 ];
 const rupees = (n: number) =>
   "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -136,7 +136,7 @@ export function Spending({ estimate }: { estimate: Row }) {
             cy="60"
             r="49"
             fill="none"
-            stroke="#dae9e3"
+            stroke="#ffffff26"
             strokeWidth="13"
           />
           {arcs}

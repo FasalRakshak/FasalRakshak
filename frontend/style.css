@@ -14,7 +14,9 @@ aside {
   overflow: auto;
   z-index: 6;
   scrollbar-width: thin;
-  background-color: rgba(245, 255, 252, 0.78);
+  --glass: rgb(3 34 32 / 25%);
+  --blur: blur(28px) saturate(160%) brightness(0.64);
+  box-shadow: var(--raised);
 }
 .brand {
   white-space: nowrap;
@@ -25,17 +27,20 @@ aside {
   gap: 9px;
 }
 .brand > svg {
-  background: linear-gradient(130deg, #129c74, #075546);
+  background: var(--jade);
+  border: var(--rim);
   color: white;
   width: 38px;
   height: 38px;
   padding: 7px;
   border-radius: 13px;
-  box-shadow: 0 3px 8px #05745621;
+  box-shadow:
+    var(--stroke),
+    0 0 22px #36ffbb29;
 }
 aside small {
   font-size: 10.5px;
-  color: #527169;
+  color: #bde3d5;
   margin: clamp(16px, 3vh, 31px) 13px 9px;
   letter-spacing: 1.55px;
 }
@@ -44,7 +49,7 @@ aside button {
   justify-content: flex-start;
   box-shadow: none;
   background: transparent;
-  color: #2a4f46;
+  color: #f4fffa;
   gap: 11px;
   padding: 9px 12px;
   min-height: clamp(39px, 5vh, 48px);
@@ -52,19 +57,21 @@ aside button {
   margin-bottom: 3px;
 }
 aside button:hover:not(:disabled) {
-  background: #ffffffbd;
+  background: #ffffff1c;
   box-shadow: none;
 }
 aside button.active,
 aside button.active:hover:not(:disabled) {
-  background: linear-gradient(105deg, #08684f, #087c68);
+  background: var(--jade);
+  border-color: #bfffe181;
   color: white;
   box-shadow:
-    0 5px 12px #13715a26,
-    inset 0 1px 0 #ffffff40;
+    var(--stroke),
+    inset 0 0 14px #97ffd32e,
+    0 5px 15px #03282140;
 }
 aside button span {
-  font-size: 10px;
+  font-size: 10.5px;
   margin-left: auto;
   font-weight: 560;
 }
@@ -95,7 +102,9 @@ footer div span {
   width: 37px;
   height: 37px;
   border-radius: 50%;
-  background: #cdeee0;
+  background: var(--control);
+  box-shadow: var(--stroke);
+  border: var(--rim);
   color: var(--green);
   display: grid;
   place-items: center;
@@ -108,13 +117,15 @@ i {
   border-radius: 50%;
   width: 7px;
   height: 7px;
-  background: #0a9766;
+  background: #65ffb7;
 }
 main {
   margin-left: calc(var(--side) + var(--gap));
   min-width: 0;
 }
 header {
+  --glass: rgb(6 34 38 / 30%);
+  --blur: blur(32px) saturate(160%) brightness(0.52);
   position: relative;
   z-index: 3;
   margin-bottom: var(--gap);
@@ -138,7 +149,7 @@ header h2 {
   min-width: 0;
   flex: 1 1 auto;
   font-weight: 710;
-  background-color: #ffffff9e;
+  background-color: #0a332d40;
   border: 1px solid var(--line);
   font-size: 13px;
   min-height: 42px;
@@ -164,7 +175,7 @@ header h2 {
   right: 9px;
   top: 7px;
   background: #e78335;
-  box-shadow: 0 0 0 2px white;
+  box-shadow: 0 0 0 2px #214039;
 }
 .mobile {
   display: none;
@@ -172,27 +183,18 @@ header h2 {
 /* Farm panorama */
 .hero {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  background: #164937 url(./terraces.png) center 53% / cover;
+  gap: 20px;
+  min-width: 0;
   color: white;
-  padding: clamp(24px, 2.6vw, 44px);
-  min-height: 240px;
-}
-.hero:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #032e26db, #0834267d 36%, transparent 71%),
-    linear-gradient(0deg, #092f234d, transparent 65%);
-  z-index: -1;
+  padding: 24px 0 24px 18px;
+  min-height: clamp(244px, 31vh, 350px);
 }
 .identity {
+  position: relative;
+  text-shadow: 0 2px 9px #00221f91;
   min-width: 0;
 }
 .identity small {
@@ -201,18 +203,21 @@ header h2 {
   letter-spacing: 1px;
   color: #f2ffe2;
   border: 1px solid #ffffff57;
-  background: #123e3280;
-  backdrop-filter: blur(16px);
+  background: linear-gradient(125deg, #ffffff27, transparent), #002f2954;
+  box-shadow: var(--stroke);
+  backdrop-filter: blur(24px) saturate(160%);
   padding: 6px 11px;
   border-radius: 40px;
   gap: 7px;
 }
 h1 {
-  font-size: clamp(30px, 3.1vw, 52px);
+  font-size: clamp(32px, 3.7vw, 62px);
   font-weight: 780;
   line-height: 1.16;
   letter-spacing: -1.5px;
-  text-shadow: 0 2px 18px #0a3a2459;
+  text-shadow:
+    0 2px 4px #001b1760,
+    0 4px 22px #001b17be;
   margin-top: 3px;
 }
 .identity p {
@@ -223,7 +228,9 @@ h1 {
   flex-wrap: wrap;
   color: white;
   max-width: 50ch;
-  text-shadow: 0 1px 5px #123d30;
+  text-shadow:
+    0 1px 6px #001612,
+    0 1px 15px #00161299;
   font-size: 15px;
 }
 .sep {
@@ -232,23 +239,28 @@ h1 {
   margin: 0 5px;
 }
 .identity button {
-  background: #ecffd6;
+  background: linear-gradient(130deg, #edffcce6, #adfaccdf);
+  box-shadow:
+    var(--edge),
+    0 5px 25px #001e215c;
+  backdrop-filter: blur(24px) saturate(160%);
+  text-shadow: none;
   color: #0e4734;
   margin-top: 22px;
   gap: 18px;
   font-size: 13px;
 }
 .identity button:hover:not(:disabled) {
-  background: white;
+  background: linear-gradient(115deg, #eeffd6, #85efc7);
 }
 .weather {
   display: flex;
   align-items: flex-start;
   flex-direction: column;
   gap: 8px;
-  background: linear-gradient(115deg, #def4edc7, #e5f4fac4);
-  border-radius: 17px;
-  border: 1px solid #ffffffbc;
+  background: linear-gradient(115deg, #54efc528, #6ec1e81a);
+  border-radius: 22px;
+  border: var(--rim);
   padding: 19px;
   margin: 16px 0;
 }
@@ -293,18 +305,15 @@ h1 {
 }
 .hero .weather {
   margin: 0;
-  background: linear-gradient(130deg, #0d382ead, #08312891);
-  backdrop-filter: blur(22px) saturate(140%);
-  border-color: #ffffff66;
-  box-shadow:
-    inset 0 1px 0 #fff3,
-    0 6px 25px #15372c30;
+  --glass: rgb(6 36 43 / 26%);
+  --blur: blur(26px) saturate(160%) brightness(0.59);
+  box-shadow: var(--raised);
   color: white;
   text-align: left;
   flex-shrink: 0;
   max-width: 46%;
   padding: 21px 24px;
-  border-radius: 19px;
+  border-radius: 26px;
   gap: 11px;
 }
 .hero .source {
@@ -312,10 +321,11 @@ h1 {
   border-top: 1px solid #ffffff45;
   padding-top: 11px;
   width: 100%;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .hero .weather:hover:not(:disabled) {
-  background: #123d36bb;
+  background: var(--shine), #0d423945;
+  box-shadow: var(--raised);
 }
 .hero .reading {
   font-size: 36px;
@@ -342,12 +352,13 @@ h1 {
   font-weight: 660;
 }
 .metric:hover:not(:disabled) {
-  background: #ffffffea;
+  background: var(--shine), #0f4a404a;
+  box-shadow: var(--raised);
   transform: translateY(-3px);
 }
 .metric > svg {
   margin-left: auto;
-  color: #45665a;
+  color: #dafff0;
 }
 .metricText {
   color: var(--muted);
@@ -370,12 +381,12 @@ h1 {
   text-transform: capitalize;
 }
 .tone1 .tile {
-  background: #fff0d6;
-  color: #a85a0e;
+  background: #ffbc493b;
+  color: #ffda89;
 }
 .tone2 .tile {
-  background: #d2eff0;
-  color: #126d76;
+  background: #5ee1ff35;
+  color: #a2eeff;
 }
 .panels {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -388,7 +399,7 @@ h1 {
 }
 .panels .row > .link {
   font-size: 12px;
-  min-height: 30px;
+  min-height: 32px;
 }
 .progressText {
   font-size: 12px;
@@ -398,19 +409,20 @@ h1 {
 .track {
   height: 7px;
   border-radius: 20px;
-  background: #d9e9e3;
+  background: #ffffff2e;
   overflow: hidden;
 }
 .track div {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #08745b, #36b28b);
+  background: linear-gradient(90deg, #36d5ac, #b1f8a5);
 }
 .upcoming {
+  border: 1px solid transparent;
   justify-content: flex-start;
   background: none;
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: 0;
   text-align: left;
   width: 100%;
   padding: 10px 0;
@@ -425,7 +437,8 @@ h1 {
   border-top: 1px solid var(--line);
 }
 .upcoming:hover:not(:disabled) {
-  background: #fff9;
+  background: #ffffff14;
+  border-radius: 12px;
   box-shadow: none;
 }
 .upcoming > svg {
@@ -435,7 +448,7 @@ h1 {
 .upcoming span span,
 .upcoming time span {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 580;
 }
@@ -443,11 +456,11 @@ h1 {
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid #cde3d9;
+  border: 1px solid #f0fff842;
   width: 43px;
   padding: 5px;
   border-radius: 11px;
-  background: #f1faf5;
+  background: #b8ffec18;
   color: var(--green);
   line-height: 1.3;
   font-size: 15px;
@@ -500,6 +513,7 @@ h1 {
   color: var(--ink);
 }
 .legend button {
+  border: 1px solid transparent;
   justify-content: flex-start;
   width: 100%;
   background: none;
@@ -514,7 +528,7 @@ h1 {
 }
 .legend button:hover:not(:disabled),
 .legend button.lit {
-  background: #dcefe8;
+  background: #edfff521;
   box-shadow: none;
 }
 .legend i {
@@ -543,7 +557,7 @@ h1 {
 .line,
 .action {
   padding: 16px;
-  background: #ffffff94;
+  background: var(--control);
   border: var(--rim);
   border-radius: 15px;
   min-width: 0;
@@ -581,7 +595,7 @@ h1 {
 }
 .candidate em {
   font-style: normal;
-  background: #daf1e7;
+  background: #73fac333;
   width: 29px;
   height: 29px;
   border-radius: 50%;
@@ -601,13 +615,13 @@ h1 {
   justify-items: center;
 }
 .forecast svg {
-  color: #ae711d;
+  color: #ffda88;
 }
 .forecast strong {
   font-size: 14px;
 }
 .timeline > div {
-  border-top: 4px solid #52b29a;
+  border-top: 4px solid #80f4cd;
   font-weight: 710;
 }
 .task {
@@ -640,12 +654,12 @@ h1 {
   margin: 13px 0;
 }
 .notice {
-  background: linear-gradient(120deg, #fff8e8ef, #fffffff0);
-  border-color: #ffefd0;
+  --glass: rgb(65 36 6 / 30%);
+  border-color: #ffdc937d;
 }
 .notice small,
 .notice svg {
-  color: #975310;
+  color: #ffdb91;
 }
 .action {
   line-height: 1.55;
@@ -659,7 +673,7 @@ h1 {
   margin: 0;
 }
 .numbers div:nth-child(4) {
-  background: #d7f4de;
+  background: #53ffc232;
 }
 .expense {
   display: grid;
@@ -675,7 +689,7 @@ meter {
   height: 20px;
 }
 meter::-webkit-meter-optimum-value {
-  background: linear-gradient(90deg, #137859, #3bb5a0);
+  background: linear-gradient(90deg, #13c7a0, #a7ffd4);
 }
 .scroll {
   overflow: auto;
@@ -689,7 +703,7 @@ table {
   border-spacing: 0;
   width: 100%;
   white-space: nowrap;
-  background: #fff9;
+  background: #ffffff14;
 }
 td,
 th {
@@ -698,8 +712,8 @@ th {
   text-align: right;
 }
 th {
-  background: #e7f4ed;
-  color: #1c5344;
+  background: #103b36ed;
+  color: #defdf3;
 }
 th:first-child {
   text-align: left;
@@ -715,7 +729,7 @@ thead th:first-child {
   z-index: 2;
 }
 tr:hover td {
-  box-shadow: inset 0 0 0 50px #009e7210;
+  box-shadow: inset 0 0 0 50px #80ffd525;
 }
 .access {
   align-self: center;
@@ -759,11 +773,11 @@ tr:hover td {
 }
 .bars span {
   flex: 1;
-  background: linear-gradient(#0d9679, #6bcebd);
+  background: linear-gradient(#a3fbcc, #3ab79f);
   border-radius: 4px 4px 0 0;
 }
 .bars .chosen {
-  background: #ba650c;
+  background: #ffce76;
   min-height: 3px;
 }
 .bars input {
@@ -866,7 +880,7 @@ tr:hover td {
     display: grid;
   }
   .hero {
-    padding: 23px;
+    padding: 23px 0 23px 10px;
   }
   .hero .weather {
     max-width: 49%;
@@ -934,12 +948,7 @@ tr:hover td {
   .hero .reading {
     font-size: 28px;
   }
-  .hero:before {
-    background: linear-gradient(100deg, #062e26df, #123d383a);
-  }
-  .hero {
-    background-position: 65% center;
-  }
+
   .metrics {
     gap: 10px;
   }
@@ -994,8 +1003,8 @@ tr:hover td {
     font-size: 13px;
   }
   .hero {
-    padding: 19px;
-    gap: 18px;
+    padding: 20px 0 0;
+    gap: 24px;
   }
   .hero .weather {
     padding: 14px;
@@ -1105,7 +1114,7 @@ tr:hover td {
 @media (max-width: 680px) {
   .switchers select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230c5847' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23f5fffb' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 6px center;
     padding-right: 23px;
@@ -1184,5 +1193,209 @@ fieldset .fields {
   }
   footer {
     padding-top: 12px;
+  }
+}
+
+/* Elevated controls share one light source with the workspace. */
+.pageHeading {
+  padding: clamp(16px, 3.5vh, 48px) 14px;
+}
+.pageHeading h1 {
+  font-size: clamp(28px, 2.7vw, 44px);
+  letter-spacing: -1.1px;
+}
+.hero .weather {
+  border-radius: 26px;
+}
+.metric {
+  --blur: blur(24px) saturate(160%) brightness(0.69);
+}
+.metricText b {
+  font-weight: 750;
+}
+.metricText,
+.legend button,
+.progressText,
+.task span {
+  color: #eefaf6;
+}
+.metric > .tile,
+.upcoming time,
+.weather,
+.numbers > div,
+.soil > div,
+.timeline > div,
+.forecast > div,
+.line,
+.action {
+  box-shadow: var(--stroke);
+}
+.metric > .tile {
+  border-radius: 16px;
+}
+.metric.tone1 .tile {
+  border-color: #f8d59d69;
+}
+.metric.tone2 .tile {
+  border-color: #b2eaff70;
+}
+.legend button {
+  border-radius: 15px;
+}
+.spending .ring svg {
+  filter: drop-shadow(0 3px 6px #001b193d);
+}
+.track {
+  box-shadow: inset 0 2px 3px #021f2438;
+}
+.track div {
+  box-shadow: inset 0 1px 1px #ffffff80;
+}
+.legend i,
+footer i {
+  box-shadow: 0 0 8px #c7fcee38;
+}
+.metric:hover:not(:disabled),
+.hero .weather:hover:not(:disabled) {
+  border-color: #ffffffa6;
+  box-shadow:
+    var(--raised),
+    inset 0 0 22px #ffffff12;
+}
+aside button {
+  border-radius: 17px;
+  border-color: transparent;
+}
+aside button:hover:not(:disabled) {
+  border-color: var(--line);
+}
+aside small {
+  color: #ceeee3;
+}
+.switchers select,
+.icon {
+  border-radius: 22px;
+  box-shadow: var(--stroke);
+}
+.switchers select:hover,
+.switchers select:focus {
+  background-color: #0b26278a;
+}
+.soft,
+.icon {
+  box-shadow: var(--stroke);
+}
+.fields input,
+.fields select {
+  border-radius: 16px;
+}
+input[type="checkbox"] {
+  accent-color: #1e906d;
+}
+@media (max-width: 760px) {
+  body::before {
+    background-position: 57% 10%;
+  }
+  body::after {
+    background:
+      linear-gradient(110deg, #001f248c, transparent 75%),
+      linear-gradient(0deg, #05262278, transparent 75%);
+  }
+  .identity {
+    padding: 10px 8px;
+  }
+  .hero {
+    min-height: 210px;
+    justify-content: center;
+  }
+  .hero .weather {
+    width: 100%;
+  }
+  .pageHeading {
+    padding: 12px 7px;
+  }
+  .glass,
+  article,
+  .hero .weather,
+  header {
+    --blur: blur(24px) saturate(160%) brightness(0.59);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before,
+  body::after {
+    display: none;
+  }
+  .glass,
+  article,
+  aside,
+  header,
+  dialog,
+  .hero .weather {
+    background: #092f2d;
+    --blur: none;
+  }
+  :root {
+    --muted: white;
+    --line: #83a8a0;
+    --control: #18483f;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  article,
+  aside,
+  header,
+  dialog,
+  .hero .weather {
+    background: #092c29ed;
+  }
+}
+
+.identity {
+  isolation: isolate;
+}
+.identity::before,
+.pageHeading::before {
+  content: "";
+  position: absolute;
+  inset: -18px -8px -18px -12px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 40% 50%, #001b19a1, transparent 70%);
+}
+.pageHeading {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+}
+.pageHeading::before {
+  inset: 0 -8px 0 -9px;
+}
+.hero .weather {
+  isolation: isolate;
+}
+.weatherTitle {
+  font-weight: 680;
+}
+.ring circle[stroke-dasharray] {
+  filter: drop-shadow(0 1px 1px #07262142);
+}
+.panels .row > .link {
+  padding-inline: 6px;
+}
+@media (max-width: 760px) {
+  .identity::before {
+    inset: -8px;
+  }
+  .hero .weather {
+    padding-inline: 18px;
+  }
+  .hero .weatherItems {
+    gap: 10px;
+  }
+  .hero .source {
+    line-height: 1.5;
   }
 }

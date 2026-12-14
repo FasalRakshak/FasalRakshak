@@ -15,3 +15,4 @@
 - Handover completed setup, API, ER diagram, model evidence, traceability, demonstration and viva notes.
 - Fixed Windows error 10048 on repeat launch. Added automatic port selection and regression test.
 - 15 Dec 2026. Glass UI across all pages, local terrace panorama, floating navigation, interactive expense and rainfall charts, grouped fields and native dialogs. Pre-change checkpoint c1d4155.
+- 15 Dec 2026. Checkpoint 0022ba7 precedes the Liquid Glass redesign. A fixed valley photograph replaces the mint wash and separate banner. Updated surface materials, reflective controls, analytics colors and responsive page headings. No changes to the data or decision services.

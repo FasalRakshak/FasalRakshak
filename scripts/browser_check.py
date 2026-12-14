@@ -54,7 +54,28 @@ with sync_playwright() as pw:
 
         def shot(label):
             check()
-            page.screenshot(path=f"reference/{label}{width}.png", full_page=True)
+            # A fixed photographic background follows the viewport. Capture actual
+            # scroll positions so long pages are checked against the same lighting.
+            page.screenshot(path=f"reference/{label}{width}.png")
+            if label in (
+                "overview",
+                "Assess",
+                "Monitor",
+                "admin",
+                "Reports",
+                "Farms",
+                "Plan",
+                "Manage",
+                "Act",
+                "Predict",
+            ):
+                old = page.evaluate("scrollY")
+                page.evaluate(
+                    "window.scrollTo(0,document.documentElement.scrollHeight)"
+                )
+                check()
+                page.screenshot(path=f"reference/{label}End{width}.png")
+                page.evaluate("y=>window.scrollTo(0,y)", old)
 
         def click(t):
             page.get_by_role("button", name=t, exact=True).first.click()
@@ -80,7 +101,7 @@ with sync_playwright() as pw:
             page.set_viewport_size(dict(width=390, height=844))
             see("Create a farm")
             check()
-            page.screenshot(path="reference/welcome390.png", full_page=True)
+            page.screenshot(path="reference/welcome390.png")
             page.set_viewport_size(dict(width=1440, height=930))
             see("Create a farm")
             shot("welcome")
@@ -137,6 +158,13 @@ with sync_playwright() as pw:
             page.reload()
         see("70,000")
         shot("overview")
+        page.emulate_media(reduced_motion="reduce")
+        check()
+        assert (
+            page.locator(".content").evaluate("e=>getComputedStyle(e).animationName")
+            == "none"
+        )
+        page.emulate_media(reduced_motion="no-preference")
         if width == 1440:
             for size in (320, 680, 768, 901, 1024, 1280):
                 page.set_viewport_size(dict(width=size, height=900))

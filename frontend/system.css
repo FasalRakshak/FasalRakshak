@@ -3,18 +3,42 @@
   font-family: "Manrope Variable", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.55;
-  font-weight: 520;
-  color: #102f2b;
-  --ink: #102f2b;
-  --muted: #46645e;
-  --green: #06624d;
-  --light: #d6f6e7;
-  --line: rgba(29, 86, 73, 0.14);
-  --glass: rgba(252, 255, 253, 0.76);
-  --rim: 1px solid rgba(255, 255, 255, 0.92);
-  --blur: blur(23px) saturate(135%);
-  --shadow: 0 9px 26px #144b4010, 0 2px 5px #17433f06, inset 0 1px 0 #ffffffab;
-  --radius: 22px;
+  font-weight: 535;
+  color-scheme: dark;
+  color: var(--ink);
+  --ink: #fcfffd;
+  --muted: #e0eee8;
+  --green: #abffda;
+  --line: rgb(236 255 249 / 19%);
+  --glass: rgb(4 37 35 / 24%);
+  --rim: 1px solid rgb(234 255 250 / 32%);
+  --blur: blur(26px) saturate(160%) brightness(0.67);
+  --shine:
+    radial-gradient(ellipse at 96% 104%, #8dffe320, transparent 45%),
+    linear-gradient(
+      123deg,
+      #f1fffb35,
+      #e8fff90c 22%,
+      transparent 41%,
+      #eafffc0b 56%,
+      transparent 58%,
+      #dcfffc0d 88%,
+      #edfffd1c
+    );
+  --edge:
+    inset 0 1px 1px #ffffff73, inset 1px 0 1px #e2fff720,
+    inset 0 -1.5px 2px #bdfff528, inset 0 -5px 11px #c5fff30b;
+  --shadow: var(--edge), 0 2px 4px #001d1c24, 0 14px 32px -10px #00171261;
+  --raised: var(--edge), 0 3px 9px #021b1a40, 0 18px 48px -12px #000e0c87;
+  --control:
+    linear-gradient(115deg, #ffffff21, #d4fff80b 58%, #f0fffb14), #071e2629;
+  --stroke:
+    inset 0 1px 0.75px #ffffff4d, inset 0 -1px 1px #81dbc329,
+    0 3px 10px #061d191c;
+  --jade:
+    linear-gradient(124deg, #ffffff40, transparent 43%, #67ffca24),
+    linear-gradient(158deg, #13b183d9, #036c58e6);
+  --radius: 26px;
   --gap: 20px;
   --side: 237px;
   --speed: 180ms;
@@ -29,28 +53,33 @@ body {
   isolation: isolate;
   min-height: 100vh;
   margin: 0;
-  background: #e4f3ed;
+  background: #10332b;
   overflow-wrap: anywhere;
 }
-body:before,
-body:after {
+body::before,
+body::after {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: -2;
   pointer-events: none;
+  z-index: -2;
 }
-body:before {
-  background: url(./terraces.png) center/cover;
-  filter: blur(9px);
-  clip-path: inset(0);
+body::before {
+  background: url(./valley.jpg) 50% 12% / cover no-repeat;
 }
-body:after {
+body::after {
   z-index: -1;
   background:
-    radial-gradient(ellipse at 89% 14%, #c5f8ed9e, transparent 54%),
-    radial-gradient(ellipse at 22% 77%, #e4f6dba8, transparent 56%),
-    linear-gradient(126deg, #bbe9dded, #eef8eed9 47%, #8fcec2bf);
+    radial-gradient(ellipse at 65% 15%, #ffcb7120, transparent 33%),
+    radial-gradient(ellipse at 92% 65%, #00868229, transparent 57%),
+    linear-gradient(90deg, #002c2a47, #022a2461 29%, transparent 58%),
+    linear-gradient(
+      180deg,
+      #08394119,
+      transparent 33%,
+      #00352c32 68%,
+      #001f2069
+    );
 }
 button,
 input,
@@ -82,14 +111,15 @@ small,
 }
 button {
   justify-content: center;
-  border: 1px solid transparent;
-  background: var(--green);
+  border: 1px solid #d5fff960;
+  background: var(--jade);
   color: white;
   font-weight: 740;
   min-height: 44px;
   padding: 10px 18px;
-  border-radius: 13px;
-  box-shadow: 0 3px 8px #06493416;
+  border-radius: 22px;
+  box-shadow: var(--stroke);
+  text-shadow: 0 1px 3px #06362978;
   transition:
     box-shadow var(--speed),
     background var(--speed),
@@ -97,9 +127,12 @@ button {
     color var(--speed);
 }
 button:hover:not(:disabled) {
-  background: #074c3e;
+  background: var(--jade);
+  border-color: #e8fffabd;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px #0858411e;
+  box-shadow:
+    var(--stroke),
+    0 7px 18px #002b2655;
 }
 button:active:not(:disabled) {
   transform: scale(0.983);
@@ -120,7 +153,7 @@ summary {
   text-underline-offset: 3px;
 }
 :focus-visible {
-  outline: 3px solid #037d76;
+  outline: 3px solid #f9eb98;
   outline-offset: 3px;
 }
 h1,
@@ -166,19 +199,44 @@ small {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+/* Primary sheets. A one-pixel masked perimeter catches different edges of the light. */
 .glass,
 article,
 aside,
 header,
 dialog,
-.hero {
+.hero .weather {
+  position: relative;
   border: var(--rim);
-  background: var(--glass);
+  background: var(--shine), var(--glass);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   min-width: 0;
+}
+:is(.glass, article, aside, header, dialog, .hero .weather)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    128deg,
+    #ffffffef,
+    transparent 19%,
+    transparent 40%,
+    #ebfffc78 53%,
+    transparent 64%,
+    transparent 81%,
+    #fcfffbda
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 article {
   padding: var(--pad);
@@ -205,12 +263,13 @@ article {
 .soft,
 .icon,
 .link {
-  background: #e1f3eb;
-  color: #07533f;
+  background: var(--control);
+  color: var(--ink);
   box-shadow: none;
 }
 .soft {
-  border-color: #c4e4d6;
+  border-color: var(--line);
+  box-shadow: var(--stroke);
 }
 .link {
   display: inline-flex;
@@ -218,18 +277,21 @@ article {
   min-height: 34px;
   gap: 4px;
   background: none;
+  border-color: transparent;
   color: var(--green);
 }
 .content > .link {
   align-self: flex-start;
-  background: #f7fffae6;
+  background: var(--jade);
+  color: white;
+  box-shadow: var(--stroke);
   padding: 11px 17px;
 }
 .link:hover:not(:disabled),
 .soft:hover:not(:disabled),
 .icon:hover:not(:disabled) {
-  background: #c8ebdc;
-  color: #123d33;
+  background: #eafff51c;
+  color: white;
   box-shadow: none;
 }
 .icon,
@@ -242,22 +304,28 @@ article {
   border-radius: 14px;
 }
 .icon {
-  background: #ffffff8a;
+  background: var(--control);
+  box-shadow: var(--stroke);
   border: 1px solid var(--line);
 }
 .tile {
   color: var(--green);
-  background: #cef2df;
+  background: linear-gradient(145deg, #45ffd74f, #1eac7b29);
+  border: var(--rim);
+  box-shadow: var(--stroke);
 }
 .danger {
-  background: #993d29;
+  background: linear-gradient(150deg, #ce624cde, #8c3328eb);
 }
 dialog {
   padding: 0;
   width: min(440px, 92vw);
   color: var(--ink);
-  background: #f5fffbf2;
-  box-shadow: 0 28px 80px #09372d33;
+  --glass: #062f2b80;
+  --blur: blur(36px) saturate(160%) brightness(0.55);
+  box-shadow:
+    var(--edge),
+    0 28px 80px #00191280;
 }
 dialog[open] {
   animation: enter 0.2s ease;
@@ -291,12 +359,14 @@ body:has(.scrim) {
 input,
 select {
   width: 100%;
-  border: 1px solid #bcd6cd;
-  background: #ffffffac;
-  border-radius: 12px;
+  border: 1px solid #effffb54;
+  background: var(--control);
+  border-radius: 18px;
   min-height: 45px;
   padding: 10px 13px;
-  box-shadow: inset 0 2px 4px #1e574005;
+  box-shadow:
+    inset 0 2px 5px #0018192b,
+    inset 0 -1px 1px #ffffff29;
   transition:
     background var(--speed),
     border var(--speed);
@@ -305,20 +375,20 @@ select {
 }
 input:hover,
 select:hover {
-  border-color: #64aa98;
-  background-color: #fff;
+  border-color: #abf3df;
+  background-color: #f8fffc23;
 }
 input:focus,
 select:focus {
-  background-color: white;
-  border-color: #048467;
+  background-color: #04241e85;
+  border-color: #86f4c5;
 }
 select {
   white-space: nowrap;
   overflow: hidden;
   overflow-wrap: normal;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230c5847' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23f5fffb' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 36px;
@@ -326,7 +396,7 @@ select {
 }
 select:hover,
 select:focus {
-  background-color: white;
+  background-color: #04241e85;
 }
 @supports (appearance: base-select) {
   select,
@@ -349,7 +419,7 @@ select:focus {
   select::picker(select) {
     margin-block: 6px;
     padding: 6px;
-    background: #f7fffcf5;
+    background: var(--shine), #062d28df;
     border: var(--rim);
     border-radius: 16px;
     backdrop-filter: var(--blur);
@@ -366,8 +436,8 @@ select:focus {
   option:hover,
   option:focus,
   option:checked {
-    background: #d5f4e6;
-    color: #094734;
+    background: #60dfb433;
+    color: white;
   }
 }
 details {
@@ -386,15 +456,16 @@ details[open] summary {
   padding: 10px 17px;
   border: var(--rim);
   border-radius: 14px;
-  background: #fff1dd;
-  color: #833b0c;
+  background: var(--shine), #532a16ad;
+  backdrop-filter: var(--blur);
+  color: #fff4dc;
   margin: 0;
   max-width: none;
   font-weight: 700;
 }
 [role="status"] {
-  background: #e4fced;
-  color: #075036;
+  background: var(--shine), #004635a6;
+  color: #f5fffc;
 }
 progress {
   accent-color: var(--green);
@@ -413,22 +484,11 @@ progress {
     transform: none !important;
   }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root {
-    --glass: #fff;
-    --muted: #294840;
-    --blur: none;
-    --line: #82a198;
-  }
-  body:before {
-    display: none;
-  }
-}
 @media (max-width: 680px) {
   :root {
     --gap: 13px;
     --pad: 18px;
-    --radius: 19px;
+    --radius: 21px;
   }
   .fields {
     grid-template-columns: 1fr;
@@ -449,5 +509,24 @@ progress {
   }
   .content > .link {
     width: 100%;
+  }
+}
+
+/* Static bevels and a small local reflection on interactive surfaces. */
+@media (hover: hover) {
+  :is(.metric, .hero .weather)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 14% 0%, #f4fffe30, transparent 62%),
+      linear-gradient(113deg, transparent 46%, #efffff0f 47%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.24s ease-out;
+  }
+  :is(.metric, .hero .weather):hover::before {
+    opacity: 1;
   }
 }
