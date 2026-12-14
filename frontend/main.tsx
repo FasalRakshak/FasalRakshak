@@ -80,9 +80,14 @@ const monitor=c&&<><article><div className="row"><h2>Latest saved weather</h2><b
 <article><h2>Crop observations</h2>{form([['condition','Condition',['Normal','Wilting','Standing water','Discoloration','Other']],['note','Field note','text']],'Save observation',v=>save('notes',v))}
 {!obs.length?<p>No observations for this cycle.</p>:obs.map(x=><div className="line" key={x.id}><small>{day(x.stamp)}</small><b>{x.data.condition}</b> · {x.data.note}</div>)}{next(5)}</article>
 <article><h2>Historical rainfall</h2><p>India, 1901–2015 · Annual subdivision totals, assumed mm. Gaps indicate unavailable records. Choose the region manually.</p>{!rain?<button className="soft" onClick={()=>run(async()=>{const d=await api('history');setRain(d);choose(Object.keys(d)[0])})}>View archive</button>:<><select aria-label="Subdivision" value={region} onChange={e=>choose(e.target.value)}>{Object.keys(rain).map(k=><option key={k}>{k}</option>)}</select><div className="bars">{Array.from({length:115},(_,i)=>{const v=rain[region].find((x:number[])=>x[0]===1901+i)?.[1];return <div key={i} title={1901+i+' · '+(v??'missing')} style={{height:(v||0)/Math.max(...rain[region].map((x:number[])=>x[1]))*100+'%'}}/>})}</div><div className="row">1901 <span>Peak {Math.max(...rain[region].map((x:number[])=>x[1]))} mm</span>2015</div></>}</article></>
+const alert=w?.alerts[c?.id],risks:Row[]=alert?.risks||[]
+function advice(act:boolean){return c&&<><article><small>{plan.crop} · {schedule.stage}</small><h2>{act?'Options to review':'Weather & field checks'}</h2><p>{alert.status} Only heavy daily rain and reports of standing water are screened. No disease diagnosis or damage forecast.</p>
+{weatherInfo(wx)}<p>{obs.length?day(obs[0].stamp)+' · '+obs[0].data.condition+' · '+obs[0].data.note:'No observations recorded.'}</p>{next(4)}</article>
+{risks.map((a,i)=><article className="notice" key={i}><small>{day(a.day)} · {a.stage}</small><h2>{a.title}</h2><p>{a.reason} <a href={a.source}>IMD reference</a></p>{act&&<><h3>{a.action}</h3><p><a href={a.guide}>Regional advisory examples</a> · Local suitability requires confirmation. You decide what to do.</p>{next(3)}</>}</article>)}
+{!risks.length&&<article><h3>No alerts from available inputs</h3><p>Continue recording field changes and check local advisories.</p></article>}{next(act?7:6)}</>}
 /* modules */
 const dashboard=<>{hero}<div className="grid">{[plan?.crop||'No crop selected',rank?.data.choices[0].crop||'No ranking yet'].map((x,i)=><article key={i}><small>{i?'Top candidate':'Selected crop'}</small><h2>{x}</h2>{next(i||!c?2:3)}</article>)}</div></>
-const modules=[dashboard,profileCard,planning,manage,monitor]
+const modules=[dashboard,profileCard,planning,advice(false),advice(true),manage,monitor]
 return <div className="shell"><aside className={menu?'open':''}><div className="brand"><Sprout/>FasalRakshak<button className="mobile" aria-label="Close" onClick={()=>toggle(false)}><X/></button></div>
 {pages.map((p,i)=>{const Icon=icons[i];return <div key={p}>{[0,2,8].includes(i)&&<small>{i===0?'Workspace':i===2?'Crop cycle':'Records & tools'}</small>}<button className={page===i?'active':''} onClick={()=>go(i)}><Icon size={19}/>{p}{caption[i]&&<span>{caption[i]}</span>}</button></div>})}<footer><i/> Local workspace</footer></aside>
 <main><header><button className="mobile" aria-label="Navigation" onClick={()=>toggle(true)}><Menu/></button><h2>{titles[page]}</h2>{id>0&&<select aria-label="Selected farm" value={id} disabled={busy} onChange={e=>{const n=+e.target.value;run(async()=>{await load(n);go(0)})}}>{farms.map(x=><option key={x.id} value={x.id}>{x.profile.name}</option>)}</select>}</header>
@@ -92,5 +97,6 @@ return <div className="shell"><aside className={menu?'open':''}><div className="
 {!f&&page!==9?(!busy&&<>{hero}{profileCard}</>):page>=3&&page<=8&&!c?<article><h2>Start a crop cycle</h2><p>Select a crop and sowing date in Plan first.</p>{next(2)}</article>:modules[page]}
 </div></main></div>}
 createRoot(document.getElementById('root')!).render(<App/>)
+
 
 

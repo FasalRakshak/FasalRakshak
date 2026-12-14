@@ -3,3 +3,4 @@ Phase 1 passed pytest (1) and pnpm build. Next run .venv/Scripts/python -m ml.tr
 Phase 2 passed 2 tests and saved model evaluation (438/440). Next connect frontend to /api/farms/{fid}.
 Phase 3 production build passed. Next cycle tasks and weather.
 Phase 4 four tests and production build passed. Pune forecast smoke passed. Next risk and advisory.
+Phase 5 five tests and production build passed. Next financial estimates.

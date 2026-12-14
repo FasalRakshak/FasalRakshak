@@ -48,3 +48,14 @@ def test_monitor(monkeypatch):
   assert c.post(base+k,json=p).status_code==200
  assert [e['kind'] for e in c.get(url).json()['entries']][:3]==['task','note','weather']
  assert len(c.get('/api/history').json())==36
+
+def test_risk():
+ url,j=plant()
+ def alerts():return c.get(url).json()['alerts'][str(j)]
+ assert 'No weather' in alerts()['status']
+ for mm,n in [(64.4,0),(64.5,1),(204.5,1)]:
+  assert c.post(f'/api/cycles/{j}/manual',json=dict(temperature=23,humidity=90,rain=mm)).is_success
+  a=alerts()['risks']; assert len(a)==n
+  if n: assert 'drainage' in a[0]['action']
+ c.post(f'/api/cycles/{j}/notes',json=dict(condition='Standing water',note='Review'))
+ assert len(alerts()['risks'])==2

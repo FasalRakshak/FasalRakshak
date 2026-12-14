@@ -37,3 +37,20 @@ def fetch(lat,lon,today):
 def historical():
  d=pd.read_csv('data/raw/rainfall in india 1901-2015.csv')
  return {k:[[int(t.YEAR),None if pd.isna(t.ANNUAL) else float(t.ANNUAL)] for t in g.sort_values('YEAR').itertuples()] for k,g in d.groupby('SUBDIVISION')}
+
+def assess(plan,entries,today):
+ def last(kind):return next((e for e in entries if e.kind==kind),None)
+ weather=last('weather');obs=last('note')
+ risks=[]
+ if weather and weather.data['time'][:10]==str(today):
+  data=weather.data
+  days=data['forecast'] if data['source']=='Open-Meteo' else [dict(day=str(today),rain=data['rain'])]
+  for d in days:
+   if d['rain']>=64.5:
+    stage=calendar(plan,date.fromisoformat(d['day']))['stage']
+    risks.append(dict(title='Heavy rain or stronger',stage=stage,day=d['day'],reason=f"{data['source']} · {d['rain']} mm in 24 h meets the IMD heavy rain threshold of 64.5 mm. Excess water may collect in fields.",action='Check local warnings and drainage outlets. Ask your extension officer whether excess water needs draining.'+(' Review storage for harvested produce.' if stage in ['Ripening','Check maturity'] else ''),source=rain_source,guide=guide))
+  status='Daily rainfall screened. A clear screen cannot rule out other risks.'
+ else:status='No weather update dated today. Add a 24-hour reading or fetch a forecast.'
+ if obs and obs.data['condition']=='Standing water' and obs.stamp[:10]==str(today):
+  risks.append(dict(title='Review standing water',stage=calendar(plan,today)['stage'],day=str(today),reason='Your latest field observation reports standing water. This can be intentional in rice.',action='Check whether the level is expected for this stage. Consult local guidance before draining.',source=guide,guide=guide))
+ return dict(status=status,risks=risks)

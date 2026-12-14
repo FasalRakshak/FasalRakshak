@@ -140,6 +140,10 @@ def start(fid:int,p:Selection,s:DB)->CycleView:
  cycle=Cycle(farm=fid,plan=p.model_dump(mode='json')|dict(season=e.data['season']))
  s.add(cycle);s.commit();return cycle
 class Workspace(BaseModel):
+ @computed_field
+ @property
+ def alerts(self)->dict:
+  return {str(c.id):field.assess(c.plan,[e for e in self.entries if e.cycle==c.id],self.today) for c in self.cycles}
  profile:Profile
  cycles:list[CycleView]
  entries:list[EntryView]
@@ -186,4 +190,7 @@ def weather(cid:int,s:DB)->EntryView:
 def history()->dict:
  try:return field.historical()
  except OSError:raise HTTPException(503,'Historical CSV unavailable')
+
+
+
 serve()
