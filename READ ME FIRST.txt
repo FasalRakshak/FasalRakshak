@@ -1,0 +1,24 @@
+FasalRakshak | Windows 64-bit | Private college team copy
+
+1. Install Python 3.11 (64-bit) with the Python launcher and pip.
+   If already installed, "py -3.11 --version" should show Python 3.11.x.
+2. Extract the entire ZIP to a short writable location, for example C:\Projects.
+3. Open the extracted FasalRakshak folder. Double-click FIRST_RUN.bat once.
+   Keep the internet connected during installation. It starts the app automatically.
+4. Open http://127.0.0.1:8000/ if the browser does not open.
+   Keep the command window open. Press Ctrl+C there to stop.
+5. On later runs double-click start.bat. Core demo works offline.
+
+Use example inputs > Save farm > Find suitable crops.
+Try 21 C, 82% humidity and 203 mm rain, then select rice.
+See docs\DEMO.md for the rest of the demonstration.
+
+Each PC starts with its own empty database and generates a private data\admin.key.
+Do not share this key or a used project folder. Share only the original clean ZIP.
+Use only a trusted copy because the app loads a serialized model.
+Keep the supplied datasets within the authorized project team. Check rights before redistribution.
+
+The compiled interface and trained model are included. Node, pnpm, Git and
+retraining are unnecessary for running the demo. For development only, see
+docs\SETUP.md and setup.bat. Paths referencing D:\FasalRakshak in the original
+development notes should be replaced with your own extracted folder.

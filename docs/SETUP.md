@@ -34,3 +34,7 @@ Stop the server before retraining. Load only trusted local joblib files. Standal
 - A missing model calls for train_models.bat. Missing UI calls for scripts\build.bat install. If port 8000 is busy, close your previous instance. If weather fails, enter a manual observation. For pip resolution problems use the venv Python with -m pip install --upgrade pip and rerun setup.
 - Back up data/farms.db with the server stopped. Keep data/admin.key private. Anyone with local workspace access can view farms. Use one trusted PC. Never bind to a public interface.
 - A source-only checkout requires the CSVs again. Do not copy the venv between computers.
+
+## Team demo ZIP
+
+For the prepared Windows archive, use READ ME FIRST.txt and FIRST_RUN.bat instead of the developer setup. Python 3.11 x64 and internet for pip are sufficient with the included dist and model. Subsequent launches use start.bat. Only the four original CSVs belong under data/raw in this archive. Do not include private keys, local records, reference documents or dependency directories.
