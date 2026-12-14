@@ -9,3 +9,4 @@ joblib==1.5.2
 pytest==8.4.2
 playwright==1.55.0
 ruff==0.13.0
+anyio==4.10.0

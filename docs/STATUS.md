@@ -6,3 +6,4 @@ Phase 4 four tests and production build passed. Pune forecast smoke passed. Next
 Phase 5 five tests and production build passed. Next financial estimates.
 Phase 6 six tests and production build passed. Next admin and model evaluation.
 Phase 7 seven tests and production build passed. Next verify browser journey and launch scripts.
+Phase 8 passed nine tests, Chrome desktop and mobile, batch launch and input hashes. Documentation next.
