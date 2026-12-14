@@ -1,0 +1,14 @@
+.venv/
+reference/
+data/
+*.db*
+*.log
+*.joblib
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+.env
+.tools/
+*.png
+*.tsbuildinfo
