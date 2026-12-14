@@ -1,1 +1,12 @@
-# DECISIONS
+# Engineering decisions
+
+Audit began 14 Dec 2026 at 22:08:52 IST. The attached 47-page design report controls the requirements. D: also contained an older report. No project checkout, application, notebook, trained artifact or crop-wise archive accompanied the four CSVs. Initialized a separate local repository. Initial PATH Python 3.14.7 lacked pip. Selected py -3.11 in .venv. Node 24.24.0, npm absent, pnpm 11.25.0, Git 2.55.0.windows.5. Installed dependencies in project scope.
+
+- React, Vite, TypeScript, Lucide, CSS, native meters and a page map keep installation small. No routing server, CDN, paid service or GPU. pnpm supplies lockfile reproducibility.
+- FastAPI and SQLAlchemy with SQLite suit one trusted Windows machine. A random local bearer key protects administration. No farmer identity separation. No secrets, private inputs or generated databases in Git.
+- The model comparison includes histogram boosting for CPU efficiency. Do not use historical rainfall as observed conditions or reuse yield-derived NPK. User assumptions support transparent scenario calculations.
+- MANAGE uses the tropical IR64 illustration of 45, 35 and 30 days from the [rice field school guide](https://www.sameti.org/Guidelines/FFS_Guide_Rice.pdf#page=10). The dates are review prompts. No local sowing window or thermal-time calibration. Other crops have manual calendars.
+- MONITOR fetches [Open-Meteo](https://open-meteo.com/en/docs) only on request. Coordinates go to the service. Show returned timestamp and daily forecast in IST. The 15-minute application cache is independent of provider update schedules. Check attribution and usage terms before distribution.
+- PREDICT screens 24 h totals ≥64.5 mm using [IMD terminology](https://mausam.imd.gov.in/ahmedabad/mcdata/state.pdf#page=3). Daily forecast sums approximate this interval. Manual input covers the prior 24 hours. Only updates dated today are screened. Standing water reported today prompts review. This rule cannot infer damage, drought or disease. No invented weighting.
+- ACT uses [IMD regional guidance examples](https://mausam.imd.gov.in/backend/assets/aiwfb_pdf/03dbed4ac120c0311013cec6c194d95c.pdf#page=14) for drainage inspection and protection of harvested produce. These examples require local review. No treatments or dosages.
+- ASSESS converts 1 acre to 0.40468564224 ha, a quintal to 100 kg and a tonne to 1,000 kg. Decimal arithmetic precedes display rounding. Net = sold production × unit price − six costs. ROI = 100 × net / cost. Break-even = cost / kg. Undefined divisions display explicitly.

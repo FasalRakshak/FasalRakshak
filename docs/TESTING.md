@@ -1,1 +1,20 @@
-# TESTING
+# Verification record
+
+14 December 2026, Windows x64, Python 3.11, local Chrome. Run .\run_tests.bat from D:\FasalRakshak. It runs pytest, TypeScript checking, Vite production build and scripts/browser_check.py against an isolated temporary database. The test browser blocks requests outside its loopback origin. Run .\.venv\Scripts\python.exe -m pytest -q for API tests only.
+
+| Test | Expected and observed | Result |
+|---|---|---|
+| test_farms | Health reachable, bad area, pH, missing inputs and incomplete coordinates rejected, edited farm readable | Pass |
+| test_plan | Load model, rice first, invalid crop and out-of-range rain rejected, cycle readable | Pass |
+| test_calendar | June 1 + 45 days starts reproductive stage and +110 reaches September 19, jute has no reference | Pass |
+| test_monitor | Missing coordinates 422, simulated timeout 503, manual reading, note and task saved, 36 historical subdivisions | Pass |
+| test_risk | Missing weather message, 64.4 below, 64.5 and 204.5 trigger, standing water adds review, drainage option present | Pass |
+| test_finance | 2 ha × 3 t/ha = 6000 kg, ₹20/kg yields ₹120000, ₹50000 expenses give ₹70000 net and 140% ROI. Zero denominators, loss, negative input, acres and quintals checked | Pass |
+| test_admin | Unauthorized access refused, settings change, reference create, update, removal and loaded model confirmed | Pass |
+| test_cache_and_location | Two requests use one mocked fetch, location change excludes previous forecast | Pass |
+| test_isolation | Cross-farm ranking, cross-site write, missing N and invalid manual weather rejected | Pass |
+| test_reopen_database | Independent interpreter reads saved cycle and ranking | Pass |
+
+Final batch output recorded 10 passed in 4.78 seconds. No test warnings. Production build succeeded. Chrome at 1440 × 930 exercised example creation, editing, ranking, selection, completion, manual weather, notes, archive, risks, guidance, calculation, download contents, reload and admin. At 390 × 930 it reviewed saved results, navigation, matrix and note entry. No detected document overflow, page exceptions or console errors. Screenshots in ignored reference folder. Physical phone and farmer usability studies remain untested.
+
+Also passed setup.bat in the prepared environment, train_models.bat and independent evaluation, pip check, start.bat with browser opening suppressed, root HTTP 200, health and schema. Live Open-Meteo smoke returned five dates for Pune coordinates. No guarantee of provider availability. SHA-256 matched all four original CSVs and report. No fresh-machine install or public deployment tested.

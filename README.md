@@ -1,2 +1,12 @@
 # FasalRakshak
-Local crop lifecycle decision support. See docs/STATUS.md.
+
+A local, single-user agricultural decision-support application for a B.Tech minor project. Create a farm, compare crops, open a cycle, record field conditions, review rain alerts and estimate returns.
+
+**On this PC** double-click start.bat, leave the console open and visit http://127.0.0.1:8000. Stop with Ctrl+C. For a fresh installation read [Setup](docs/SETUP.md) first. Raw files, the private administrator key, learned model and local records stay outside Git.
+
+- [Five and ten minute demonstrations](docs/DEMO.md)
+- [Model evidence](docs/ML_MODELS.md) and [dataset audit](docs/DATASETS.md)
+- [Requirements and verification](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Viva guide](docs/VIVA.md) and [current status](docs/STATUS.md)
+
+Only crop ranking uses ML. The rice calendar is indicative. Weather flags use reference rules. Yield and price are scenario inputs. Local expert review is needed before agricultural use. Do not expose the server publicly.

@@ -1,1 +1,15 @@
-# CHANGELOG
+# Development history
+
+14 December 2026, IST. See git log --oneline for source history.
+
+- bfbd744 initialized memory and package specifications after report audit.
+- 4adf0fe added backend/main.py farm persistence and frontend forms.
+- b91b6c7 added ml audit, four fitted comparisons, pipeline loading and crop selection.
+- c32126f linked profile, overview and rankings in React.
+- afe1044 added field.py, reference stages, weather, historical chart and notes.
+- c5f5603 added threshold screening and advisory references.
+- b8c8462 added unit conversions, cost snapshots and local summary download.
+- 14a481a added administrator settings, registry and evaluation.
+- fe7633b added Windows scripts and browser regression checks. Corrected navigation, location checks and icon.
+- e11bdf3 isolated the browser runner, added fresh-process persistence and simplified request protection.
+- Handover completed setup, API, ER diagram, model evidence, traceability, demonstration and viva notes.

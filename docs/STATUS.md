@@ -1,9 +1,19 @@
-Audit started 14 Dec 2026 22:08:52 IST. Deadline 16 Dec 10:08:52 IST. Report extracted, dependencies pending.
-Phase 1 passed pytest (1) and pnpm build. Next run .venv/Scripts/python -m ml.train.
-Phase 2 passed 2 tests and saved model evaluation (438/440). Next connect frontend to /api/farms/{fid}.
-Phase 3 production build passed. Next cycle tasks and weather.
-Phase 4 four tests and production build passed. Pune forecast smoke passed. Next risk and advisory.
-Phase 5 five tests and production build passed. Next financial estimates.
-Phase 6 six tests and production build passed. Next admin and model evaluation.
-Phase 7 seven tests and production build passed. Next verify browser journey and launch scripts.
-Phase 8 passed nine tests, Chrome desktop and mobile, batch launch and input hashes. Documentation next.
+# Handover
+
+**Phase 9, 14 Dec 2026 22:36 IST.** Local demonstration ready. Last engineering checkpoint e11bdf3. Final documentation checkpoint is the handover commit at HEAD. Started 14 Dec 22:08:52 IST, deadline 16 Dec 10:08:52 IST, approximately 35 h 33 min remaining at this update.
+
+Last completed work verified 10 backend tests, TypeScript and Vite, isolated Chrome at 1440 and 390 px, separate-process SQLite retrieval, local start and saved-model evaluation. All six stages use real local data or user assumptions. Random Forest test accuracy 438/440. See TESTING.md and BUGS.md.
+
+No blocker for the local walkthrough. Field claims remain blocked by unverified benchmark units, absent season labels, derived yield fields and lack of expert validation. Only IR64 rice has a reference timeline. No farmer account separation. Local private data, model, venv and frontend build are ignored by Git. Do not discard this directory.
+
+Next immediate action is rehearsal with DEMO.md. Use the already running home page if reachable. For a new session read ROADMAP.md and REQUIREMENTS_TRACEABILITY.md, inspect Git and run the following from PowerShell as needed.
+
+~~~powershell
+Set-Location D:\FasalRakshak
+git status --short
+git log -1 --oneline
+.\run_tests.bat
+.\start.bat
+~~~
+
+Open http://127.0.0.1:8000. Use a second terminal for Invoke-RestMethod http://127.0.0.1:8000/api/health. Stop with Ctrl+C. For a new installation follow SETUP.md. Do not retrain on startup. Prioritize regional review and licensed field validation for a future version.
