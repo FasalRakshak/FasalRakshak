@@ -125,7 +125,12 @@ class Selection(Input):
  ranking:int
  crop:Text
  sowing:date=Field(ge=date(1900,1,1),le=date(2100,12,31))
+from backend import field
+from pydantic import computed_field
 class CycleView(BaseModel):
+ @computed_field
+ @property
+ def schedule(self)->dict:return field.calendar(self.plan,now().date())
  id:int
  plan:dict
 @app.post('/api/farms/{fid}/cycles')
@@ -143,4 +148,42 @@ class Workspace(BaseModel):
 @app.get('/api/farms/{fid}')
 def workspace(fid:int,s:DB)->Workspace:
  return Workspace(profile=get(s,Farm,fid).profile,cycles=[CycleView.model_validate(x,from_attributes=True) for x in s.scalars(select(Cycle).where(Cycle.farm==fid).order_by(Cycle.id.desc()))],entries=[EntryView.model_validate(x,from_attributes=True) for x in s.scalars(select(Entry).where(Entry.farm==fid).order_by(Entry.id.desc()))],today=now().date(),ranges=report()['ranges'])
+
+
+import httpx
+class Observation(Input):
+ condition:Literal['Normal','Wilting','Standing water','Discoloration','Other']
+ note:Text
+class Task(Input):
+ title:Text
+ due:date
+ done:bool
+def log(s,cid,kind,p):
+ c=get(s,Cycle,cid)
+ return record(s,c.farm,kind,p.model_dump(mode='json'),cid)
+@app.post('/api/cycles/{cid}/tasks')
+def tasks(cid:int,p:Task,s:DB)->EntryView:return log(s,cid,'task',p)
+@app.post('/api/cycles/{cid}/notes')
+def notes(cid:int,p:Observation,s:DB)->EntryView:return log(s,cid,'note',p)
+@app.post('/api/cycles/{cid}/manual')
+def manual(cid:int,p:field.Reading,s:DB)->EntryView:
+ c=get(s,Cycle,cid)
+ f=get(s,Farm,c.farm).profile
+ return record(s,c.farm,'weather',dict(**p.model_dump(),time=now().isoformat(timespec='minutes'),source='Manual',forecast=[],location=f['district']),cid)
+@app.post('/api/cycles/{cid}/weather')
+def weather(cid:int,s:DB)->EntryView:
+ c=get(s,Cycle,cid);f=get(s,Farm,c.farm).profile
+ lat,lon=f['lat'],f['lon']
+ if lat is None:raise HTTPException(422,'Add coordinates in Farms or use a manual reading.')
+ cfg=s.get(Setting,'config')
+ if cfg and not cfg.value['online']:raise HTTPException(503,'Online weather disabled. Enter a manual reading.')
+ last=s.scalar(select(Entry).where(Entry.cycle==cid,Entry.kind=='weather').order_by(Entry.id.desc()))
+ if last and last.data.get('lat')==lat and last.data.get('lon')==lon and now()-datetime.fromisoformat(last.stamp)<timedelta(minutes=15) and last.data['time'][:10]==str(now().date()):return last
+ try:data=field.fetch(lat,lon,now().date())
+ except (httpx.HTTPError,KeyError,ValueError,TypeError,IndexError):raise HTTPException(503,'Weather unavailable or outdated. Use a manual reading below.')
+ return record(s,c.farm,'weather',data,cid)
+@app.get('/api/history')
+def history()->dict:
+ try:return field.historical()
+ except OSError:raise HTTPException(503,'Historical CSV unavailable')
 serve()

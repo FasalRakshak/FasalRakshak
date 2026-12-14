@@ -2,3 +2,4 @@ Audit started 14 Dec 2026 22:08:52 IST. Deadline 16 Dec 10:08:52 IST. Report ext
 Phase 1 passed pytest (1) and pnpm build. Next run .venv/Scripts/python -m ml.train.
 Phase 2 passed 2 tests and saved model evaluation (438/440). Next connect frontend to /api/farms/{fid}.
 Phase 3 production build passed. Next cycle tasks and weather.
+Phase 4 four tests and production build passed. Pune forecast smoke passed. Next risk and advisory.

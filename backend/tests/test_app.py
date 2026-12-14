@@ -29,3 +29,22 @@ def test_plan():
  assert c.get(url).json()['cycles'][0]['id']==j
  assert c.post(url+'/recommend',json=dict(climate,rainfall=500)).status_code==422
  assert c.post(url+'/recommend',json={}).status_code==422
+
+from backend import field
+from datetime import date
+def test_calendar():
+ p=dict(crop='rice',sowing='2026-06-01')
+ a=field.calendar(p,date(2026,7,16))
+ assert a['stage']=='Reproductive' and a['tasks'][-1]['due']=='2026-09-19'
+ assert not field.calendar(dict(p,crop='jute'),date.today())['reference']
+def test_monitor(monkeypatch):
+ url,j=plant();base=f'/api/cycles/{j}/'
+ assert c.post(base+'weather').status_code==422
+ c.put(url,json=dict(farm,lat=18,lon=73))
+ def offline(*args):raise field.httpx.TimeoutException('timeout')
+ monkeypatch.setattr(field,'fetch',offline)
+ assert c.post(base+'weather').status_code==503
+ for k,p in [('manual',dict(temperature=25,humidity=80,rain=65)),('notes',dict(condition='Normal',note='Field visited')),('tasks',dict(title='Inspect',due='2026-06-02',done=True))]:
+  assert c.post(base+k,json=p).status_code==200
+ assert [e['kind'] for e in c.get(url).json()['entries']][:3]==['task','note','weather']
+ assert len(c.get('/api/history').json())==36

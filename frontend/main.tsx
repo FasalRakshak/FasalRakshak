@@ -58,9 +58,31 @@ const ranking=(r:Row)=><article key={r.id}><small>{day(r.stamp)} · {r.data.seas
 const planning=<><article><h2>Soil & climate</h2><p>{['N','P','K','ph'].map(k=>k+' '+(f?.[k]??'missing')).join(' · ')} {next(1)}</p><p>Enter representative climate inputs. The benchmark does not specify nutrient units or rainfall duration. Avoid substituting today’s rain.</p>
 <details><summary>Training ranges</summary>{Object.entries(w?.ranges||{}).map(([k,a]:any)=><p key={k}>{k} · {a[0].toFixed(3)} – {a[1].toFixed(3)}</p>)}</details>
 {form(climate,'Rank crops',async v=>{await api(path+'/recommend',v);await load()},rank?.data.inputs,String(rank?.id))}</article>{ranks.map(ranking)}</>
+const [rain,setRain]=useState<Row>(),[region,choose]=useState('')
+const wx=latest('weather'),obs=hist.filter(x=>x.kind==='note')
+const schedule=c?.schedule
+const tasks:Row[]=[]
+for(const a of [...hist.filter(x=>x.kind==='task').map(x=>x.data),...(schedule?.tasks||[])])if(!tasks.some(t=>a.due===t.due&&a.title===t.title))tasks.push(a)
+tasks.sort((a,b)=>a.due.localeCompare(b.due))
+const pending=tasks.filter(x=>!x.done)
+async function save(k:string,v:Row){await api(base+k,v);await load()}
+const forecast=wx?.forecast?.length>0&&<div className="forecast">{wx.forecast.map((d:Row)=><div key={d.day}><b>{day(d.day).slice(0,6)}</b><CloudSun/><span>{d.low}–{d.high}°C</span><strong>{d.rain} mm</strong></div>)}</div>
+const weatherInfo=(a:Row)=>a?<><h2>{a.temperature} °C · {a.humidity}% RH</h2><p>{a.rain} mm rain ({a.source==='Manual'?'past 24 h':'current interval'}) · Wind {a.wind==null?'unknown':a.wind+' km/h'}<br/>{a.source} · {a.location||a.lat+', '+a.lon} · {a.time.slice(0,16).replace('T',' ')} IST</p></>:<p>No saved weather. Fetch a forecast or enter a reading in Monitor.</p>
+const manage=c&&<><article><small>{plan.crop} · {plan.season} · sown {day(plan.sowing)}</small><h2>{schedule.stage}</h2>
+{schedule.reference?<><p>Illustrative IR64 tropical rice calendar. Check variety, season and local conditions before changing field work. Maturity review around {day(schedule.tasks[3].due)}. <a href={schedule.reference}>Rice field school guide</a></p><div className="timeline">{schedule.tasks.map((t:Row)=><div key={t.due}><small>{day(t.due)}</small>{t.title}</div>)}</div></>:<p>No validated calendar for this crop. Add locally confirmed activities below.</p>}
+{wx&&<><p>Latest saved weather for planning</p>{weatherInfo(wx)}{forecast}</>}{next(4)}</article><article><h2>Activity reminders</h2><p>{pending.length} open · Mark a task complete after checking the field.</p>{tasks.map(t=><label className="task" key={t.title+t.due}><input type="checkbox" disabled={busy} checked={!!t.done} onChange={()=>run(()=>save('tasks',{...t,done:!t.done}))}/>{t.title}<span>{!t.done&&t.due<=w!.today?'Due · ':''}{day(t.due)}</span></label>)}
+{form([['title','Activity','text'],['due','Due date','date']],'Add activity',v=>save('tasks',{...v,done:false}))}</article></>
+const monitor=c&&<><article><div className="row"><h2>Latest saved weather</h2><button disabled={busy} onClick={()=>run(()=>save('weather',{}),'Forecast loaded')}><CloudSun/>Get forecast</button></div>
+<p>Uses your coordinates with <a href="https://open-meteo.com/">Open-Meteo</a>. Cached for 15 min. Check the timestamp before use.</p>
+{weatherInfo(wx)}{forecast}<h3>Enter a reading</h3>
+{form([...climate.slice(0,2),['rain','Rain in past 24 h (mm)','number',0,5000],['wind','Wind (km/h)?','number',0,500]],'Save weather',v=>save('manual',v))}
+<details><summary>Weather history</summary>{hist.filter(x=>x.kind==='weather').map(x=><div className="line" key={x.id}>{weatherInfo(x.data)}</div>)}</details></article>
+<article><h2>Crop observations</h2>{form([['condition','Condition',['Normal','Wilting','Standing water','Discoloration','Other']],['note','Field note','text']],'Save observation',v=>save('notes',v))}
+{!obs.length?<p>No observations for this cycle.</p>:obs.map(x=><div className="line" key={x.id}><small>{day(x.stamp)}</small><b>{x.data.condition}</b> · {x.data.note}</div>)}{next(5)}</article>
+<article><h2>Historical rainfall</h2><p>India, 1901–2015 · Annual subdivision totals, assumed mm. Gaps indicate unavailable records. Choose the region manually.</p>{!rain?<button className="soft" onClick={()=>run(async()=>{const d=await api('history');setRain(d);choose(Object.keys(d)[0])})}>View archive</button>:<><select aria-label="Subdivision" value={region} onChange={e=>choose(e.target.value)}>{Object.keys(rain).map(k=><option key={k}>{k}</option>)}</select><div className="bars">{Array.from({length:115},(_,i)=>{const v=rain[region].find((x:number[])=>x[0]===1901+i)?.[1];return <div key={i} title={1901+i+' · '+(v??'missing')} style={{height:(v||0)/Math.max(...rain[region].map((x:number[])=>x[1]))*100+'%'}}/>})}</div><div className="row">1901 <span>Peak {Math.max(...rain[region].map((x:number[])=>x[1]))} mm</span>2015</div></>}</article></>
 /* modules */
 const dashboard=<>{hero}<div className="grid">{[plan?.crop||'No crop selected',rank?.data.choices[0].crop||'No ranking yet'].map((x,i)=><article key={i}><small>{i?'Top candidate':'Selected crop'}</small><h2>{x}</h2>{next(i||!c?2:3)}</article>)}</div></>
-const modules=[dashboard,profileCard,planning]
+const modules=[dashboard,profileCard,planning,manage,monitor]
 return <div className="shell"><aside className={menu?'open':''}><div className="brand"><Sprout/>FasalRakshak<button className="mobile" aria-label="Close" onClick={()=>toggle(false)}><X/></button></div>
 {pages.map((p,i)=>{const Icon=icons[i];return <div key={p}>{[0,2,8].includes(i)&&<small>{i===0?'Workspace':i===2?'Crop cycle':'Records & tools'}</small>}<button className={page===i?'active':''} onClick={()=>go(i)}><Icon size={19}/>{p}{caption[i]&&<span>{caption[i]}</span>}</button></div>})}<footer><i/> Local workspace</footer></aside>
 <main><header><button className="mobile" aria-label="Navigation" onClick={()=>toggle(true)}><Menu/></button><h2>{titles[page]}</h2>{id>0&&<select aria-label="Selected farm" value={id} disabled={busy} onChange={e=>{const n=+e.target.value;run(async()=>{await load(n);go(0)})}}>{farms.map(x=><option key={x.id} value={x.id}>{x.profile.name}</option>)}</select>}</header>
@@ -70,4 +92,5 @@ return <div className="shell"><aside className={menu?'open':''}><div className="
 {!f&&page!==9?(!busy&&<>{hero}{profileCard}</>):page>=3&&page<=8&&!c?<article><h2>Start a crop cycle</h2><p>Select a crop and sowing date in Plan first.</p>{next(2)}</article>:modules[page]}
 </div></main></div>}
 createRoot(document.getElementById('root')!).render(<App/>)
+
 
