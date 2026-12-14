@@ -22,3 +22,4 @@ The compiled interface and trained model are included. Node, pnpm, Git and
 retraining are unnecessary for running the demo. For development only, see
 docs\SETUP.md and setup.bat. Paths referencing D:\FasalRakshak in the original
 development notes should be replaced with your own extracted folder.
+Repeat launches reopen a running FasalRakshak instance. If port 8000 is busy with another app, use the address printed in the console (8001-8009). Stop the original server before switching project copies.

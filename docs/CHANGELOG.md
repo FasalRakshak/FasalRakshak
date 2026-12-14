@@ -13,3 +13,4 @@
 - fe7633b added Windows scripts and browser regression checks. Corrected navigation, location checks and icon.
 - e11bdf3 isolated the browser runner, added fresh-process persistence and simplified request protection.
 - Handover completed setup, API, ER diagram, model evidence, traceability, demonstration and viva notes.
+- Fixed Windows error 10048 on repeat launch. Added automatic port selection and regression test.

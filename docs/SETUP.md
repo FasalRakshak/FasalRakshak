@@ -31,10 +31,11 @@ Stop the server before retraining. Load only trusted local joblib files. Standal
 
 - Home http://127.0.0.1:8000, JSON health http://127.0.0.1:8000/api/health, schema http://127.0.0.1:8000/openapi.json and interactive docs http://127.0.0.1:8000/docs. Swagger assets may require internet. The built application uses local assets.
 - Optional process variables FASAL_DB (SQLAlchemy URL), FASAL_ADMIN (private key override), FASAL_NO_BROWSER=1 (suppress tab) and BROWSER_CHANNEL=msedge for Playwright if Chrome is missing. No dotenv autoload.
-- A missing model calls for train_models.bat. Missing UI calls for scripts\build.bat install. If port 8000 is busy, close your previous instance. If weather fails, enter a manual observation. For pip resolution problems use the venv Python with -m pip install --upgrade pip and rerun setup.
+- A missing model calls for train_models.bat. Missing UI calls for scripts\build.bat install. A repeat launch reopens a healthy FasalRakshak server. If another service occupies 8000, use the address printed in the console (up to 8009). Stop the original server before switching project copies. If weather fails, enter a manual observation. For pip resolution problems use the venv Python with -m pip install --upgrade pip and rerun setup.
 - Back up data/farms.db with the server stopped. Keep data/admin.key private. Anyone with local workspace access can view farms. Use one trusted PC. Never bind to a public interface.
 - A source-only checkout requires the CSVs again. Do not copy the venv between computers.
 
 ## Team demo ZIP
 
 For the prepared Windows archive, use READ ME FIRST.txt and FIRST_RUN.bat instead of the developer setup. Python 3.11 x64 and internet for pip are sufficient with the included dist and model. Subsequent launches use start.bat. Only the four original CSVs belong under data/raw in this archive. Do not include private keys, local records, reference documents or dependency directories.
+

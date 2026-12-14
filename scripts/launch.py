@@ -1,12 +1,47 @@
+import json
 import os
 import secrets
+import socket
 import threading
 import time
-import urllib.request
 import webbrowser
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 import uvicorn
+
+HOST = "127.0.0.1"
+
+
+def running(port):
+    conn = HTTPConnection(HOST, port, timeout=1)
+    try:
+
+        def read(path):
+            conn.request("GET", path)
+            response = conn.getresponse()
+            if response.status != 200:
+                return None
+            return json.loads(response.read(1024 * 1024))
+
+        health = read("/api/health")
+        return (
+            isinstance(health, dict)
+            and health.get("status") == "ok"
+            and health.get("model") is True
+            and read("/openapi.json")["info"]["title"] == "FasalRakshak"
+        )
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        return False
+    finally:
+        conn.close()
+
+
+def show(port):
+    url = f"http://{HOST}:{port}/"
+    print(f"Open {url}", flush=True)
+    if not os.getenv("FASAL_NO_BROWSER"):
+        webbrowser.open(url)
 
 
 def launch():
@@ -15,28 +50,45 @@ def launch():
         or not Path("ml/models/crop.joblib").exists()
     ):
         raise SystemExit("Run setup.bat first")
-    key = Path("data/admin.key")
-    key.parent.mkdir(exist_ok=True)
-    if not key.exists() and not os.environ.get("FASAL_ADMIN"):
-        key.write_text(secrets.token_urlsafe(32))
-    from backend.main import app, model
 
-    model()
-    url = "http://127.0.0.1:8000"
-
-    def open_browser():
-        for _ in range(60):
+    # Reserve the port before loading the model so another launch cannot take it.
+    with socket.socket() as listener:
+        for port in range(8000, 8010):
             try:
-                with urllib.request.urlopen(url + "/api/health", timeout=1) as r:
-                    if r.status == 200:
-                        webbrowser.open(url)
-                        return
-            except OSError:
-                time.sleep(0.3)
+                listener.bind((HOST, port))
+                break
+            except OSError as exc:
+                if exc.errno not in (98, 48, 10048, 10013):
+                    raise
+                if running(port):
+                    print(
+                        "FasalRakshak is already running. Reusing the existing server."
+                    )
+                    show(port)
+                    return
+                print(f"Port {port} is busy. Trying the next local port.")
+        else:
+            raise SystemExit("No free local port in 8000-8009.")
 
-    if not os.getenv("FASAL_NO_BROWSER"):
-        threading.Thread(target=open_browser, daemon=True).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+        key = Path("data/admin.key")
+        key.parent.mkdir(exist_ok=True)
+        if not key.exists() and not os.environ.get("FASAL_ADMIN"):
+            key.write_text(secrets.token_urlsafe(32))
+        from backend.main import app, model
+
+        model()
+        server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port))
+
+        def open_when_ready():
+            for _ in range(100):
+                if server.started:
+                    show(port)
+                    return
+                time.sleep(0.1)
+
+        print(f"Starting FasalRakshak at http://{HOST}:{port}/", flush=True)
+        threading.Thread(target=open_when_ready, daemon=True).start()
+        server.run(sockets=[listener])
 
 
 if __name__ == "__main__":
