@@ -221,4 +221,42 @@ def calculate(f,p):
 def estimates(cid:int,p:Estimate,s:DB)->EntryView:
  c=get(s,Cycle,cid)
  return record(s,c.farm,'estimate',calculate(get(s,Farm,c.farm).profile,p),cid)
+
+import hashlib
+def admin(x_admin:str=Header(default='')):
+ token=os.environ.get('FASAL_ADMIN')
+ if not token and Path('data/admin.key').exists():token=Path('data/admin.key').read_text().strip()
+ if not token or not hmac.compare_digest(token.encode(),x_admin.encode()):raise HTTPException(403,'Invalid administrator key')
+class Config(Input):
+ online:bool
+class Reference(Input):
+ name:Text
+ note:Text
+ verified:bool
+class AdminView(BaseModel):
+ inventory:dict
+ model:dict
+ config:Config
+ records:list[Reference]
+ loaded:bool
+@app.get('/api/admin',dependencies=[Depends(admin)])
+def info(s:DB)->AdminView:
+ inventory=json.loads(Path('reports/inventory.json').read_text())
+ for name,data in inventory.items():
+  path=Path('data/raw')/name
+  data['status']=('Match' if hashlib.sha256(path.read_bytes()).hexdigest()==data['sha256'] else 'Changed') if path.exists() else 'Missing'
+ cfg=s.get(Setting,'config')
+ return AdminView(inventory=inventory,model=report(),loaded=artifact_ready(),config=cfg.value if cfg else dict(online=True),records=[a.value for a in s.scalars(select(Setting).where(Setting.key!='config'))])
+def artifact_ready():
+ try:model();return True
+ except (OSError,ValueError,EOFError):return False
+@app.put('/api/admin/config',dependencies=[Depends(admin)])
+def configure(p:Config,s:DB)->Config:
+ s.merge(Setting(key='config',value=p.model_dump()));s.commit();return p
+@app.put('/api/admin/references',dependencies=[Depends(admin)])
+def reference(p:Reference,s:DB)->Reference:
+ s.merge(Setting(key='ref:'+p.name,value=p.model_dump()));s.commit();return p
+@app.delete('/api/admin/references',dependencies=[Depends(admin)])
+def remove(name:str,s:DB)->dict:
+ s.delete(get(s,Setting,'ref:'+name));s.commit();return dict(removed=name)
 serve()

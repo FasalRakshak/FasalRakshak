@@ -27,7 +27,7 @@ const sample={name:'Sahyadri Farm',farmer:'Demo farmer',state:'Maharashtra',dist
 const climate:Spec[]=[['temperature','Temperature (°C)','number',-60,65],['humidity','Humidity (%)','number',0,100],['rainfall','Rainfall (mm)','number']]
 function App(){
 const [farms,setFarms]=useState<Row[]>([]),[w,work]=useState<Row>(),[id,setId]=useState(Number(localStorage.farm)||0),[cid,cycle]=useState(0),[page,show]=useState(0),[menu,toggle]=useState(false),[busy,wait]=useState(true),[error,fail]=useState(''),[success,ok]=useState(''),[adding,add]=useState(false),[demo,fill]=useState(false)
-const go=(n:number)=>{show(n);toggle(false);fail('');ok('');fill(false);add(false);window.scrollTo(0,0)}
+const go=(n:number)=>{if(n!==9){setInfo(undefined);setToken("")}show(n);toggle(false);fail('');ok('');fill(false);add(false);window.scrollTo(0,0)}
 async function run(fn:()=>Promise<void>,msg=''){
 wait(true);fail('');ok('')
 try{await fn();ok(msg)}catch(e){fail(e instanceof Error?e.message:'Unable to save')}finally{wait(false)}}
@@ -43,7 +43,7 @@ const f=w?.profile,c=w?.cycles.find((x:Row)=>x.id===cid)||w?.cycles[0],plan=c?.p
 const entries:Row[]=w?.entries||[],ranks=entries.filter(x=>x.kind==='ranking'),rank=ranks[0],hist=entries.filter(x=>x.cycle===c?.id),latest=(k:string)=>hist.find(x=>x.kind===k)?.data
 const path='farms/'+id,base='cycles/'+c?.id+'/'
 function form(fields:Spec[],label:string,submit:(v:Row)=>Promise<void>,data:Row={},key='',extra?:React.ReactNode){
-return <form key={label+key+id} onSubmit={e=>{e.preventDefault();const el=e.currentTarget,v=values(el);run(async()=>{await submit(v);if(el.isConnected)el.reset()},'Saved successfully')}}><Fields fields={fields} data={data}/>{extra}<button disabled={busy}>{label}<ArrowRight size={17}/></button></form>}
+return <form key={label+key+id} onSubmit={e=>{e.preventDefault();const el=e.currentTarget,v=values(el);run(async()=>{await submit(v);if(el.isConnected&&label!=="Save farm")el.reset()},'Saved successfully')}}><Fields fields={fields} data={data}/>{extra}<button disabled={busy}>{label}<ArrowRight size={17}/></button></form>}
 function next(n:number){return <button className="link" onClick={()=>go(n)}>{titles[n]} <ChevronRight size={17}/></button>}
 const profileCard=<article><div className="row"><h2>{!f||adding?'Create a farm':'Edit farm'}</h2>{(!f||adding)?<button className="soft" onClick={()=>fill(!demo)}>{demo?'Clear example':'Use example inputs'}</button>:<button className="soft" onClick={()=>add(true)}><Plus size={16}/>New farm</button>}</div>
 <p>{demo?'Illustrative inputs for a local demonstration. ':''}Coordinates enable weather lookup. N, P, K and pH are needed for crop ranking. Use benchmark values only where the scale matches.</p>
@@ -108,9 +108,28 @@ const dashboard=<>{hero}<div className="grid">{[
 ['Next activity',pending[0]?.title||'No open tasks',pending.length?day(pending[0].due)+' · '+pending.length+' open':'Plan activities by sowing date.',3],
 ['Estimated net',estimate?money(estimate.net):'No estimate yet',estimate?'Farmer scenario · '+estimate.kg.toLocaleString('en-IN')+' kg':'Compare sale revenue and costs.',7]
 ].map(([label,value,desc,n]:any)=>{const Icon=icons[n];return <article key={label}><small><Icon size={19}/>{label}</small><h2>{value}</h2><p>{desc}</p>{next(n)}</article>})}</div></>
+const [token,setToken]=useState(''),[info,setInfo]=useState<Row>()
+async function unlock(t:string){setInfo(await api('admin',undefined,'GET',t));setToken(t)}
+async function change(k:string,v?:Row){await api('admin/'+k,v,v?'PUT':'DELETE',token);await unlock(token)}
+const m=info?.model
+const admin=!info?<article><h2>Administrator access</h2><p>Use the private key in data/admin.key on this computer.</p>
+{form([['key','Administrator key','password']],'Unlock',v=>unlock(v.key))}</article>:<>
+<article><div className="row"><h2>System settings</h2><button className="soft" onClick={()=>{setInfo(undefined);setToken('')}}>Lock</button></div><p>API online · Model {info.loaded?'loaded':'unavailable'} · SQLite local workspace</p>
+<label className="task"><input type="checkbox" checked={info.config.online} disabled={busy} onChange={()=>run(()=>change('config',{online:!info.config.online}))}/>Allow online weather requests</label></article>
+<article><h2>Dataset inventory</h2><p>Match compares the current file with its recorded hash. Provenance still requires independent review.</p>
+{Object.entries(info.inventory).map(([name,d]:any)=><details key={name}><summary>{name} · {d.status}</summary><p>{d.rows} rows × {d.columns} · {d.missing} missing cells · {d.duplicates} duplicates</p>{Object.keys(d.fields).join(', ')}</details>)}</article>
+<article><h2>Model evaluation</h2><p>{m.winner} selected by five-fold macro F1 on 1,760 rows. Other columns use 440 stratified test rows. Precision, recall and F1 are macro averages.</p>
+<div className="scroll"><table><thead><tr>{['Classifier','CV F1','Accuracy','Precision','Recall','F1'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{Object.entries(m.table).map(([k,v]:any)=><tr key={k}><th>{k}</th>{['cv','accuracy','precision','recall','f1'].map(x=><td key={x}>{v[x].toFixed(4)}</td>)}</tr>)}</tbody></table></div>
+<h3>Forest feature importance</h3><p>Mean decrease in impurity across trees. This does not explain cause or an individual decision.</p>
+{Object.entries(m.importance).map(([k,v]:any)=><div key={k} className="expense">{k}<meter value={v}/>{(100*v).toFixed(1)}%</div>)}
+<details><summary>Confusion matrix · Actual rows × predicted columns</summary><div className="scroll"><table><thead><tr><th>Crop</th>{m.labels.map((x:string)=><th key={x}>{x}</th>)}</tr></thead><tbody>{m.matrix.map((r:number[],i:number)=><tr key={i}><th>{m.labels[i]}</th>{r.map((v,j)=><td style={{background:v?i===j?'#cdeec8':'#ffdba0':''}} key={j}>{v}</td>)}</tr>)}</tbody></table></div></details>
+<h3>Supported labels</h3><p>{m.labels.join(' · ')}</p><p>Balanced benchmark only. No field validation, season or location features. Yield data shows target leakage.</p></article>
+<article><h2>Dataset & advisory register</h2><p>Reuse a name to update its note. Entries record manual review only. Published rules and raw files remain unchanged.</p>
+{form([['name','Reference name','text'],['note','Source or review note','text'],['verified','Reviewed',['No','Yes']]],'Save reference',v=>change('references',{...v,verified:v.verified==='Yes'}))}
+{info.records.map((x:Row)=><div className="row line" key={x.name}>{x.name} · {x.note} · {x.verified?'Reviewed':'Pending'}<button className="soft" onClick={()=>confirm('Remove this register entry?')&&run(()=>change('references?name='+encodeURIComponent(x.name)))}>Remove</button></div>)}</article></>
 /* modules */
 /* dashboard */
-const modules=[dashboard,profileCard,planning,finance,reports,advice(false),advice(true),manage,monitor]
+const modules=[dashboard,profileCard,planning,admin,finance,reports,advice(false),advice(true),manage,monitor]
 return <div className="shell"><aside className={menu?'open':''}><div className="brand"><Sprout/>FasalRakshak<button className="mobile" aria-label="Close" onClick={()=>toggle(false)}><X/></button></div>
 {pages.map((p,i)=>{const Icon=icons[i];return <div key={p}>{[0,2,8].includes(i)&&<small>{i===0?'Workspace':i===2?'Crop cycle':'Records & tools'}</small>}<button className={page===i?'active':''} onClick={()=>go(i)}><Icon size={19}/>{p}{caption[i]&&<span>{caption[i]}</span>}</button></div>})}<footer><i/> Local workspace</footer></aside>
 <main><header><button className="mobile" aria-label="Navigation" onClick={()=>toggle(true)}><Menu/></button><h2>{titles[page]}</h2>{id>0&&<select aria-label="Selected farm" value={id} disabled={busy} onChange={e=>{const n=+e.target.value;run(async()=>{await load(n);go(0)})}}>{farms.map(x=><option key={x.id} value={x.id}>{x.profile.name}</option>)}</select>}</header>
@@ -120,6 +139,8 @@ return <div className="shell"><aside className={menu?'open':''}><div className="
 {!f&&page!==9?(!busy&&<>{hero}{profileCard}</>):page>=3&&page<=8&&!c?<article><h2>Start a crop cycle</h2><p>Select a crop and sowing date in Plan first.</p>{next(2)}</article>:modules[page]}
 </div></main></div>}
 createRoot(document.getElementById('root')!).render(<App/>)
+
+
 
 
 

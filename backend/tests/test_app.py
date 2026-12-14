@@ -74,3 +74,14 @@ def test_finance():
  c.put(url,json=dict(farm,unit='acre'))
  assert abs(post().json()['data']['kg']-2428.11385)<.001
  assert post(yield_unit='kg/acre').json()['data']['kg']==6
+
+def test_admin():
+ headers={'X-Admin':'test-only'}
+ assert c.get('/api/admin').status_code==403
+ assert c.put('/api/admin/config',json=dict(online=False)).status_code==403
+ assert c.get('/api/admin',headers=headers).json()['loaded']
+ for value in (False,True):
+  assert c.put('/api/admin/config',headers=headers,json=dict(online=value)).is_success
+ for verified in (False,True):
+  assert c.put('/api/admin/references',headers=headers,json=dict(name='Rice',note='IR64',verified=verified)).is_success
+ assert c.delete('/api/admin/references?name=Rice',headers=headers).is_success
