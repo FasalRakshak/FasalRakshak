@@ -5,13 +5,35 @@ import os
 from pathlib import Path
 
 from sqlalchemy import URL, create_engine, event, make_url, text
+from sqlalchemy.exc import ArgumentError
 
 LOCAL = "sqlite:///data/farms.db"
 CREDENTIAL = Path("data/supabase.bin")
 SCHEMA = "fasalrakshak"
+LIVE_SCHEMA = "fasalrakshak_live"
+
+
+def hosted_url() -> URL:
+    try:
+        url = make_url(os.environ["FASAL_LIVE_DB"])
+        if (
+            url.get_backend_name() == "postgresql"
+            and (url.username or "").startswith("fasal_live_")
+            and (url.host or "").endswith(".pooler.supabase.com")
+            and url.port == 5432
+            and url.database == "postgres"
+            and url.password
+            and not url.query
+        ):
+            return url
+    except (KeyError, ValueError, TypeError, ArgumentError):
+        pass
+    raise RuntimeError("A dedicated live Supabase session pooler login is required")
 
 
 def database_url() -> URL:
+    if os.getenv("FASAL_HOSTED") == "1":
+        return hosted_url()
     if "FASAL_DB" in os.environ:
         return make_url(os.environ["FASAL_DB"])
     if not CREDENTIAL.exists():
@@ -58,10 +80,11 @@ def open_engine(url: URL):
 
             ca = certifi.where()
         args.update(sslmode="verify-full", sslrootcert=ca)
+    schema = LIVE_SCHEMA if (url.username or "").startswith("fasal_live_") else SCHEMA
     return create_engine(
         url.set(drivername="postgresql+psycopg"),
         connect_args=args,
-        execution_options={"schema_translate_map": {None: SCHEMA}},
+        execution_options={"schema_translate_map": {None: schema}},
         pool_size=2,
         max_overflow=1,
         pool_pre_ping=True,
@@ -72,10 +95,16 @@ def open_engine(url: URL):
 
 
 def check_postgres(engine):
+    schema = engine.get_execution_options()["schema_translate_map"][None]
+    if schema not in (SCHEMA, LIVE_SCHEMA):
+        raise RuntimeError("Unexpected workspace")
     with engine.connect() as conn:
+        if schema == LIVE_SCHEMA and conn.scalar(
+            text("select has_schema_privilege(current_user,'fasalrakshak','USAGE')")
+        ):
+            raise RuntimeError("The live role must not have desktop workspace access")
         conn.execute(
-            text("""
-            select 1 from fasalrakshak.farms, fasalrakshak.cycles,
-            fasalrakshak.entries, fasalrakshak.settings limit 0
-        """)
+            text(
+                f"select 1 from {schema}.farms, {schema}.cycles, {schema}.entries, {schema}.settings limit 0"
+            )
         )

@@ -47,3 +47,29 @@ def test_local_secret(tmp_path, monkeypatch):
     monkeypatch.setenv("FASAL_DB", "sqlite:///:memory:")
     assert database.database_url() == make_url("sqlite:///:memory:")
     assert database.database_identity() != key
+
+
+def test_live_workspace_is_mandatory_and_isolated(monkeypatch):
+    monkeypatch.setenv("FASAL_HOSTED", "1")
+    monkeypatch.setenv("FASAL_DB", database.LOCAL)
+    monkeypatch.delenv("FASAL_LIVE_DB", raising=False)
+    with pytest.raises(RuntimeError):
+        database.database_url()
+    owner = pooler_url(TEMPLATE, "example-only")
+    for invalid in (
+        "broken",
+        database.LOCAL,
+        owner.render_as_string(hide_password=False),
+    ):
+        monkeypatch.setenv("FASAL_LIVE_DB", invalid)
+        with pytest.raises(RuntimeError):
+            database.database_url()
+    live = owner.set(username="fasal_live_test." + owner.username.split(".")[1])
+    monkeypatch.setenv("FASAL_LIVE_DB", live.render_as_string(hide_password=False))
+    engine = database.open_engine(database.database_url())
+    assert engine.get_execution_options()["schema_translate_map"] == {
+        None: "fasalrakshak_live"
+    }
+    engine.dispose()
+    monkeypatch.delenv("FASAL_HOSTED")
+    assert database.database_url().get_backend_name() == "sqlite"

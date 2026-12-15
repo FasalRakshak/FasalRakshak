@@ -42,3 +42,11 @@ The importer reads data/farms.db in read-only mode, remaps IDs, preserves rankin
 The initial schema is in `supabase/migrations/20261215101855_private_farm_workspace.sql`. The setup script executes it as a transaction when the schema is absent. It does not register migration history with the CLI. Baseline this version before adopting db push on a provisioned project. Do not re-run the initial SQL against populated tables. The dashboard role and schema selector may display the tables separately from public.
 
 If the project is paused, resume it in the dashboard and restart the launcher. Verify that the Session pooler and password belong to the same project. A connection error never silently switches a configured workspace to SQLite.
+
+## Render workspace
+
+The hosted app uses the same project with a separate schema, `fasalrakshak_live`. Select that schema in Table Editor for live records. The desktop schema stays private. There is no synchronization between them.
+
+For a fresh installation, apply `supabase/migrations/20261215160000_live_farm_workspace.sql` once as the project owner. Create a dedicated login with a random name starting with `fasal_live_` and a strong unique password. Grant it membership only in `fasal_live_workspace`. Use the Supabase session pooler URI with that login and project suffix, port 5432, database `postgres` and no query parameters. Save it only as the Render backend secret `FASAL_LIVE_DB`. Never use the owner or desktop credentials. The backend verifies TLS using the bundled CA.
+
+On deployment, check the authenticated `/api/health` response for PostgreSQL and compare farm IDs and profiles with the previous deployment. The hosted process refuses to start if the connection fails or the login can access the desktop schema. Keep the same secret on subsequent deployments. Only saved records persist. Back up the live schema separately before destructive changes.

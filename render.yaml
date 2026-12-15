@@ -8,5 +8,7 @@ services:
     autoDeployTrigger: 'off'
     healthCheckPath: /readyz
     envVars:
+      - key: FASAL_LIVE_DB
+        sync: false
       - key: DEMO_PASSWORD
         sync: false

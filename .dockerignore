@@ -2,6 +2,7 @@
 !backend/
 !backend/*.py
 !backend/runtime.txt
+!backend/supabase-ca.crt
 !deploy/
 !deploy/crop.joblib
 !deploy/rainfall.json

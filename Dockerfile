@@ -9,7 +9,7 @@ ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBY
 WORKDIR /app
 COPY backend/runtime.txt ./
 RUN pip install --no-cache-dir --only-binary=:all: -r runtime.txt
-COPY backend/*.py backend/
+COPY backend/*.py backend/supabase-ca.crt backend/
 COPY reports/*.json reports/
 COPY deploy/rainfall.json deploy/
 COPY deploy/crop.joblib ml/models/crop.joblib

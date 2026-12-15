@@ -1,4 +1,4 @@
-"""Password-protected, disposable Render demonstration. Run in its own process."""
+"""Password-protected Render workspace with isolated persistent storage. Run in its own process."""
 
 import base64
 import hmac
@@ -16,11 +16,15 @@ password = (
 if len(password) < 16:
     raise RuntimeError("Set a private demo password of at least 16 characters")
 expected = b"Basic " + base64.b64encode(("demo:" + password).encode())
-os.environ["FASAL_DB"] = "sqlite:///data/demo.db"
+os.environ["FASAL_HOSTED"] = "1"
 from backend.main import app, engine, model
 
-if engine.name != "sqlite" or engine.url.database != "data/demo.db":
-    raise RuntimeError("Demo requires a separate SQLite database")
+if (
+    engine.name != "postgresql"
+    or engine.get_execution_options()["schema_translate_map"][None]
+    != "fasalrakshak_live"
+):
+    raise RuntimeError("Live site requires its own PostgreSQL workspace")
 model()
 
 
