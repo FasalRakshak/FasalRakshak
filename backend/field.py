@@ -46,6 +46,11 @@ class Reading(BaseModel):
 
 
 def nearby(lat, lon):
+    import os
+
+    # Hosted demos omit the district CSV. Coordinates remain editable.
+    if not os.path.isfile("data/raw/district wise rainfall normal.csv"):
+        return {}
     import reverse_geocode
     from backend.air import distance
 
@@ -129,6 +134,15 @@ def fetch(lat, lon, today):
 
 @lru_cache
 def historical():
+    from pathlib import Path
+    import json
+
+    archive = Path("deploy/rainfall.json")
+    if (
+        archive.is_file()
+        and not Path("data/raw/rainfall in india 1901-2015.csv").exists()
+    ):
+        return json.loads(archive.read_text())
     d = pd.read_csv("data/raw/rainfall in india 1901-2015.csv")
     return {
         k: [

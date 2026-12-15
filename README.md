@@ -46,8 +46,14 @@ See the [college demonstration](docs/DEMO.md) and [viva guide](docs/VIVA.md). On
 - A new installation starts with an empty local workspace. [Supabase setup](docs/SUPABASE.md) is optional. Keep the app on a trusted PC. It has no separate farmer accounts.
 - To get automatic conditions, open **Farms**, confirm the location, opt into updates and save. Open-Meteo works without a station key. See [location and station setup](docs/CONDITIONS.md) for OpenAQ and data.gov.in.
 - [.env.example](.env.example) lists optional process variables. The application does not load dotenv files. Use the Windows connection tools for private credentials.
-- Git excludes raw CSVs, local records, keys, training artifacts, dependencies and builds. Share only authorized data and keep your working folder private. Review staged changes before publishing.
+- Git excludes raw CSVs, local records, keys, local training outputs, dependencies and builds. The hosted demo includes an approved copy of the trained model and annual rainfall summaries in deploy/. Share only authorized data and keep your working folder private. Review staged changes before publishing.
 
 ## Development
 
 Run **run_tests.bat** after setup for backend tests, the production build and Chrome checks at desktop and mobile widths. The tests use a temporary SQLite workspace. See [setup and troubleshooting](docs/SETUP.md), [API](docs/API.md), [architecture](docs/ARCHITECTURE.md), [interface guide](docs/DESIGN_SYSTEM.md), [model evidence](docs/ML_MODELS.md) and [test results](docs/TESTING.md).
+
+## Render college demonstration
+
+The Docker service runs backend.demo on the free plan. Sign in with username **demo** and the private password supplied by the presenter. Everyone sharing the password can view and edit the same temporary example records. Use fictional data only. Use the sample coordinates instead of your actual location. The demo has no connection to the team's Supabase database. Files can reset on sleep, restart or deployment.
+
+For a new service, use render.yaml and set DEMO_PASSWORD to a unique random password of at least 16 characters in the dashboard. A secret file named demo-password takes precedence. Use one service per demo. The readiness check is /readyz. Manual deployments use main. The hosted app uses Open-Meteo without private station credentials. The district lookup CSV stays private, so type the state and district or use example inputs. Administration requires a separately configured FASAL_ADMIN. The model checksum in Dockerfile must be updated when intentionally replacing the trusted artifact.

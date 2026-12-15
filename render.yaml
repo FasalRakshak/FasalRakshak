@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: fasalrakshak
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: 'off'
+    healthCheckPath: /readyz
+    envVars:
+      - key: DEMO_PASSWORD
+        sync: false

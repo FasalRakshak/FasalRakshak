@@ -77,7 +77,13 @@ def local_only(request: Request):
 
 app = FastAPI(title="FasalRakshak", dependencies=[Depends(local_only)])
 app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+    TrustedHostMiddleware,
+    allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+    + (
+        [os.environ["RENDER_EXTERNAL_HOSTNAME"]]
+        if os.getenv("RENDER_EXTERNAL_HOSTNAME")
+        else []
+    ),
 )
 
 
