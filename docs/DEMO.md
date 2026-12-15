@@ -17,7 +17,7 @@ Start with .\start.bat and check http://127.0.0.1:8000/api/health. Keep the cons
 1. **0–1 min** Explain fragmented farm decisions. Show the home page, example profile, optional coordinates and saved edit.
 2. **1–2 min** Show Plan ranges and enter the five-minute example. Contrast model support with success probability. Explain missing season labels.
 3. **2–3 min** Select rice. Inspect the dated reference timeline. Add a task for tomorrow and mark sowing complete.
-4. **3–4 min** In Monitor optionally fetch the Pune forecast. Point out timestamp and five daily totals. View the separate historical archive and select a subdivision.
+4. **3–4 min** In Monitor use **Refresh now** with the example coordinates to show the Pune forecast and any nearby station readings. Use the example coordinates in class to keep your location private. Point out timestamp and five daily totals. View the separate historical archive and select a subdivision.
 5. **4–5 min** Enter the manual example last. Add a field note. Explain that an interval rainfall value cannot be compared with a daily threshold.
 6. **5–6 min** Review Predict and Act. Demonstrate 64.4 versus 64.5 mm by saving new readings. Explain possible standing water and local review.
 7. **6–7 min** Enter the same yield and expense example. Walk through revenue, net, ROI and break-even.
@@ -27,4 +27,4 @@ Start with .\start.bat and check http://127.0.0.1:8000/api/health. Keep the cons
 
 ## Offline rehearsal
 
-Finish setup and training before travel. Confirm the saved model and built UI are present. Optionally switch off online weather in Administration. Skip Get forecast and external links. Use manual weather, the bundled historical CSV and local administrator metrics. No data files or software need downloading during the demonstration. Re-enable online weather later if desired.
+Finish setup and training before travel. Confirm the saved model and built UI are present. Optionally switch off online weather in Administration. Skip Refresh now and external links. Use manual weather, the bundled historical CSV and local administrator metrics. No data files or software need downloading during the demonstration. Re-enable online weather later if desired.

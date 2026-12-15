@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
 import httpx
@@ -45,6 +45,35 @@ class Reading(BaseModel):
     rain: float = Field(ge=0, le=5000)
 
 
+def nearby(lat, lon):
+    import reverse_geocode
+    from backend.air import distance
+
+    place = reverse_geocode.get((lat, lon))
+    if place["country_code"] != "IN" or distance(lat, lon, place) > 30:
+        return {}
+    state, city = place.get("state", ""), place["city"]
+    # City and district boundaries are different. Only suggest a matching district name.
+    districts = pd.read_csv(
+        "data/raw/district wise rainfall normal.csv",
+        usecols=["STATE_UT_NAME", "DISTRICT"],
+    )
+    match = (
+        (districts.STATE_UT_NAME.str.strip().str.casefold() == state.casefold())
+        & (districts.DISTRICT.str.strip().str.casefold() == city.casefold())
+    ).any()
+    return dict(city=city, state=state, district=city if match else "")
+
+
+def matches(data, profile):
+    if data["source"] == "Manual" and data["location"] != profile["district"]:
+        return False
+    return ("lat" not in data and data["source"] == "Manual") or (
+        data.get("lat"),
+        data.get("lon"),
+    ) == (profile["lat"], profile["lon"])
+
+
 def fetch(lat, lon, today):
     params = dict(
         latitude=lat,
@@ -62,7 +91,12 @@ def fetch(lat, lon, today):
     c = data["current"]
     d = data["daily"]
     stamp = datetime.fromisoformat(c["time"])
-    if stamp.date() != today or d["time"][0] != str(today):
+    local = datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None)
+    if (
+        stamp.date() != today
+        or d["time"][0] != str(today)
+        or not timedelta(minutes=-15) <= local - stamp <= timedelta(hours=2)
+    ):
         raise ValueError()
     current = Reading(
         temperature=c["temperature_2m"],
@@ -112,13 +146,8 @@ def assess(plan, entries, today, profile):
     weather = last("weather")
     obs = last("note")
     risks = []
-    if weather:
-        saved = weather.data
-        if (saved["source"] == "Manual" and saved["location"] != profile.district) or (
-            saved["source"] == "Open-Meteo"
-            and (saved["lat"], saved["lon"]) != (profile.lat, profile.lon)
-        ):
-            weather = None
+    if weather and not matches(weather.data, profile.model_dump()):
+        weather = None
     if weather and weather.data["time"][:10] == str(today):
         data = weather.data
         days = (

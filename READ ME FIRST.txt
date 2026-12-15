@@ -26,3 +26,10 @@ Repeat launches reuse the same folder and build. Other copies can use ports 8001
 Use the printed address in Chrome or Edge. Avoid old bookmarks and do not open index.html directly.
 If the view looks different, press Ctrl+0 for normal zoom and Ctrl+F5 to reload.
 Reduced transparency or high contrast preferences can intentionally hide the landscape.
+
+Optional online updates
+In Farms, enter the farm coordinates or use the location button at the farm.
+Check Automatically update weather and air quality, then Save farm.
+Open-Meteo needs no key for this college demo. For nearby station data,
+use your own key with CONNECT_STATIONS.bat. See docs/CONDITIONS.md.
+Keep data/stations.bin and data/supabase.bin private.

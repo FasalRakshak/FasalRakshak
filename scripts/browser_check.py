@@ -15,7 +15,36 @@ Path("reference").mkdir(exist_ok=True)
 folder = Path(tempfile.mkdtemp())
 os.environ["FASAL_DB"] = "sqlite:///" + (folder / "browser.db").as_posix()
 os.environ["FASAL_ADMIN"] = "browser-test"
-from backend.main import app, model
+from backend.main import app, model, now, field, air
+
+
+# Avoid all third-party requests, including on computers with station credentials.
+def simulated_weather(lat, lon, today):
+    return dict(
+        source="Open-Meteo",
+        time=now().isoformat(),
+        temperature=24,
+        humidity=74,
+        rain=0,
+        wind=10,
+        lat=lat,
+        lon=lon,
+        forecast=[dict(day=str(today), low=21, high=30, rain=1)],
+    )
+
+
+field.fetch = simulated_weather
+air.fetch = lambda profile: dict(
+    model=dict(time=now().isoformat(), aqi=81, pm25=26, pm10=49),
+    openaq=dict(
+        station="Example station",
+        value=22.7,
+        km=2.1,
+        provider="Test provider",
+        time=now().isoformat(),
+    ),
+)
+
 
 model()
 sock = socket.socket()
@@ -120,9 +149,19 @@ with sync_playwright() as pw:
             page.set_viewport_size(dict(width=1440, height=930))
             see("Create a farm")
             shot("welcome")
+            # Denial leaves the manual form usable and never opts in on its own.
+            page.context.grant_permissions([])
+            click("Use my location")
+            see("Location permission denied")
+            click("Enter coordinates")
+            expect(page.locator("input[name=lat]")).to_be_focused()
             click("Use example inputs")
             click("Save farm")
             see("Find suitable crops")
+            see("Automatic updates are off")
+            click("Refresh now")
+            see("Weather preview")
+            see("Example station")
             nav("Farms")
             fill("name", "Example Farm")
             click("Save farm")
@@ -248,7 +287,9 @@ with sync_playwright() as pw:
         shot("admin")
         matrix = page.get_by_role("region", name="Confusion matrix")
         matrix.press("ArrowRight")
-        page.wait_for_function("document.querySelector('details .scroll').scrollLeft > 0")
+        page.wait_for_function(
+            "document.querySelector('details .scroll').scrollLeft > 0"
+        )
         if width == 1440:
             fill("name", "UI test reference")
             fill("note", "Temporary test record")
@@ -270,6 +311,57 @@ with sync_playwright() as pw:
             fill("note", "Mobile visit")
             click("Save observation")
             see("Mobile visit")
+            nav("Farms")
+            page.context.set_geolocation(
+                dict(latitude=18.52, longitude=73.86, accuracy=10)
+            )
+            page.context.grant_permissions(["geolocation"])
+            fill("state", "")
+            fill("district", "")
+            click("Use my location")
+            expect(page.get_by_text("Near Pune", exact=False)).to_be_visible(
+                timeout=15000
+            )
+            expect(page.locator("input[name=state]")).to_have_value("Maharashtra")
+            expect(page.locator("input[name=district]")).to_have_value("Pune")
+            expect(page.locator("input[name=lat]")).to_have_value("18.52")
+            page.locator("input[name=auto_weather]").check()
+            shot("location")
+            click("Save farm")
+            see("Auto updates on")
+            see("Example station")
+            page.clock.install()
+            page.reload()
+            see("Example station")
+            with page.expect_response(
+                lambda r: "/weather?automatic=true" in r.url
+            ) as due:
+                page.clock.fast_forward(16 * 60 * 1000)
+            assert due.value.ok
+            see("65 mm rain")
+            nav("Monitor")
+            see("manual reading takes priority")
+            click("Enter manually")
+            expect(page.locator("input[name=temperature]")).to_be_focused()
+            fill("temperature", 29)
+            click("Refresh now")
+            see("24°C")
+            expect(page.locator("input[name=temperature]")).to_have_value("29")
+            page.locator(".airReadings").scroll_into_view_if_needed()
+            shot("station")
+            nav("Plan")
+            fill("rainfall", 199)
+            click("Use temperature & humidity")
+            for name, value in [
+                ("temperature", 24),
+                ("humidity", 74),
+                ("rainfall", 199),
+            ]:
+                expect(page.locator(f"input[name={name}]")).to_have_value(str(value))
+            nav("Farms")
+            page.locator("input[name=auto_weather]").uncheck()
+            click("Save farm")
+            see("Automatic updates are off")
         check()
         page.close()
         print("Browser passed", width)

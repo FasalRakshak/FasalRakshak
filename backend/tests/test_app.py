@@ -250,3 +250,115 @@ assert result['cycles'][0]['id'] == int(sys.argv[2])
 assert result['entries'][0]['data']['choices'][0]['crop'] == 'rice'
 """
     subprocess.run([sys.executable, "-c", script, url, str(j)], check=True, timeout=45)
+
+
+def test_location():
+    assert c.post("/api/location", json={"lat": 18.52, "lon": 73.86}).json() == dict(
+        city="Pune", state="Maharashtra", district="Pune"
+    )
+    assert c.post("/api/location", json={"lat": 0, "lon": 0}).json() == {}
+    assert c.post("/api/location", json={"lat": 91, "lon": 73}).status_code == 422
+    assert c.post("/api/farms", json=dict(farm, auto_weather=True)).status_code == 422
+
+
+def test_automatic_conditions(monkeypatch):
+    from backend.main import air, now
+
+    url, j = plant()
+    params = dict(farm, lat=18.52, lon=73.86)
+    c.put(url, json=params)
+    base = f"/api/cycles/{j}/"
+    automatic = base + "weather?automatic=true"
+    preview = url + "/conditions?preview=true"
+    calls = []
+
+    def forecast(lat, lon, day):
+        calls.append("forecast")
+        return dict(
+            source="Open-Meteo",
+            lat=lat,
+            lon=lon,
+            time=now().isoformat(),
+            forecast=[],
+            rain=0,
+            wind=10,
+            humidity=52,
+            temperature=24,
+        )
+
+    def observe(profile):
+        calls.append("air")
+        return {"model": {"aqi": 32}}
+
+    monkeypatch.setattr(field, "fetch", forecast)
+    monkeypatch.setattr(air, "fetch", observe)
+    assert c.post(automatic).status_code == 409
+    assert c.post(preview).status_code == 409
+    assert not calls
+    params["auto_weather"] = True
+    assert c.put(url, json=params).is_success
+    for _ in range(2):
+        data = c.post(preview).json()
+        assert data["weather"]["source"] == "Open-Meteo"
+        assert data["air"]["model"]["aqi"] == 32
+    assert calls == ["air", "forecast"]
+    assert len(c.get(url).json()["entries"]) == 1
+    assert c.post(automatic).json()["data"]["temperature"] == 24
+    assert c.post(automatic).is_success
+    assert calls.count("forecast") == 2
+    manual = c.post(
+        base + "manual", json=dict(rain=65, temperature=27, humidity=80)
+    ).json()
+    assert c.post(automatic).json()["id"] == manual["id"]
+    assert calls.count("forecast") == 2
+    assert (
+        c.post(base + "weather?refresh=true").json()["data"]["source"] == "Open-Meteo"
+    )
+    assert calls.count("forecast") == 3
+    headers = {"X-Admin": "test-only"}
+    try:
+        c.put("/api/admin/config", headers=headers, json={"online": False})
+        assert c.post(automatic).status_code == 503
+        assert c.post(preview + "&automatic=false").status_code == 503
+        assert c.post(
+            base + "manual", json=dict(rain=75, temperature=24, humidity=78)
+        ).is_success
+    finally:
+        c.put("/api/admin/config", headers=headers, json={"online": True})
+    c.put(url, json=dict(params, lat=18.57))
+    assert not c.get(url).json()["alerts"][str(j)]["risks"]
+    assert c.post(automatic).json()["data"]["lat"] == 18.57
+    e = c.get(url).json()["entries"][-1]
+    assert c.post(
+        url + "/cycles", json=dict(ranking=e["id"], crop="rice", sowing="2026-06-01")
+    ).is_success
+    assert c.post(automatic).status_code == 409
+
+
+def test_pending_forecast_does_not_override_changes(monkeypatch):
+    from backend.main import now
+
+    url, j = plant()
+    params = dict(farm, lat=18.52, lon=73.86, auto_weather=True)
+    c.put(url, json=params)
+    base = f"/api/cycles/{j}/"
+
+    def concurrent_edit(*args):
+        c.put(url, json=dict(params, auto_weather=False))
+        return {}
+
+    monkeypatch.setattr(field, "fetch", concurrent_edit)
+    assert c.post(base + "weather?automatic=true").status_code == 409
+
+    def concurrent_manual(*args):
+        c.post(base + "manual", json=dict(rain=85, temperature=28, humidity=81))
+        return dict(
+            source="Open-Meteo",
+            time=now().isoformat(),
+            lat=18.52,
+            lon=73.86,
+            forecast=[],
+        )
+
+    monkeypatch.setattr(field, "fetch", concurrent_manual)
+    assert c.post(base + "weather?refresh=true").json()["data"]["source"] == "Manual"

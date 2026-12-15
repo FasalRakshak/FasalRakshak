@@ -28,3 +28,5 @@ erDiagram
 - settings uses config for online access and ref: prefixed keys for unique reference names. The administrator key stays outside the database.
 
 Fields are non-null except the optional cycle link and optional values inside JSON. Application models validate JSON. Profiles are editable. Historical inputs and estimates retain their own snapshots. PostgreSQL uses JSONB for payloads and a separate restricted backend login per installation.
+
+The optional auto_weather preference lives in farms.profile JSON and defaults to false on older records. No migration is required. New manual weather entries retain coordinates as well as district. Older manual entries use the district alone. Forecasts append to the active cycle. Air and pre-cycle previews are transient. Station keys stay on the backend computer outside the database.

@@ -13,3 +13,5 @@ Only crop ranking uses ML. The rice calendar is indicative. Weather flags use re
 
 See [the interface guide](docs/DESIGN_SYSTEM.md) for navigation, responsive layouts, charts and accessibility controls.
 The Liquid Glass edition uses a locally bundled agricultural landscape. Refresh any previously open browser tab after rebuilding.
+
+In **Farms**, choose **Use my location** at the farm or enter coordinates. Select **Automatically update weather and air quality** and **Save farm**. Monitor has **Refresh now** and **Enter manually**. See [Location, weather and optional station keys](docs/CONDITIONS.md).

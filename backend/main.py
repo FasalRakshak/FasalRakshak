@@ -6,6 +6,8 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 from typing import Annotated, Literal
 
 import httpx
@@ -18,7 +20,7 @@ from sqlalchemy import JSON, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import field
+from backend import air, field
 from backend.database import check_postgres, database_url, open_engine
 
 Path("data").mkdir(exist_ok=True)
@@ -107,6 +109,7 @@ class Profile(Input):
     soil: Text
     irrigation: Text
     season: Text
+    auto_weather: bool = False
     lat: float | None = Field(None, ge=-90, le=90)
     lon: float | None = Field(None, ge=-180, le=180)
     N: Value | None = None
@@ -118,7 +121,22 @@ class Profile(Input):
     def pair(self):
         if (self.lat is None) != (self.lon is None):
             raise ValueError("Enter both coordinates or leave both empty")
+        if self.auto_weather and self.lat is None:
+            raise ValueError(
+                "Choose farm coordinates before enabling automatic updates."
+            )
         return self
+
+
+class Coordinates(Input):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+@app.post("/api/location")
+def locate(point: Coordinates) -> dict:
+    # Resolve locally. POST avoids coordinates in server access logs.
+    return field.nearby(point.lat, point.lon)
 
 
 class FarmView(BaseModel):
@@ -139,7 +157,9 @@ def now():
 
 @app.get("/api/health")
 def health() -> dict:
-    return dict(status="ok", today=now().date(), model=artifact_ready(), database=storage)
+    return dict(
+        status="ok", today=now().date(), model=artifact_ready(), database=storage
+    )
 
 
 @app.get("/api/farms")
@@ -343,7 +363,7 @@ def notes(cid: int, p: Observation, s: DB) -> EntryView:
 @app.post("/api/cycles/{cid}/manual")
 def manual(cid: int, p: field.Reading, s: DB) -> EntryView:
     c = get(s, Cycle, cid)
-    f = get(s, Farm, c.farm).profile
+    f = s.get(Farm, c.farm, with_for_update=True).profile
     return record(
         s,
         c.farm,
@@ -354,41 +374,124 @@ def manual(cid: int, p: field.Reading, s: DB) -> EntryView:
             source="Manual",
             forecast=[],
             location=f["district"],
+            lat=f["lat"],
+            lon=f["lon"],
         ),
         cid,
     )
 
 
-@app.post("/api/cycles/{cid}/weather")
-def weather(cid: int, s: DB) -> EntryView:
-    c = get(s, Cycle, cid)
-    f = get(s, Farm, c.farm).profile
-    lat, lon = f["lat"], f["lon"]
-    if lat is None:
+def online_profile(s, fid, automatic, lock=False):
+    farm = s.get(Farm, fid, with_for_update=lock)
+    if not farm:
+        raise HTTPException(404, "Farm unavailable")
+    f = farm.profile
+    if f["lat"] is None:
         raise HTTPException(422, "Add coordinates in Farms or use a manual reading.")
+    if automatic and not f.get("auto_weather"):
+        raise HTTPException(409, "Automatic updates are off. Check Farms.")
     cfg = s.get(Setting, "config")
     if cfg and not cfg.value["online"]:
-        raise HTTPException(503, "Online weather disabled. Enter a manual reading.")
-    last = s.scalar(
+        raise HTTPException(503, "Online updates disabled by the administrator.")
+    return f
+
+
+def fetch_weather(f):
+    try:
+        return field.fetch(f["lat"], f["lon"], now().date())
+    except (
+        httpx.HTTPError,
+        KeyError,
+        ValueError,
+        TypeError,
+        IndexError,
+        OverflowError,
+    ):
+        raise HTTPException(
+            503, "Forecast unavailable. Retry or enter a manual reading."
+        ) from None
+
+
+# Small per-process cache for model air data and pre-cycle weather previews.
+_locks = [Lock() for _ in range(32)]
+_cache = {}
+
+
+@app.post("/api/farms/{fid}/conditions")
+def conditions(fid: int, s: DB, automatic: bool = True, preview: bool = False) -> dict:
+    profile = online_profile(s, fid, automatic)
+    s.rollback()
+    key = (fid, profile["lat"], profile["lon"], profile["state"], preview, now().date())
+    with _locks[fid % len(_locks)]:
+        cached = _cache.get(key)
+        if automatic and cached and monotonic() - cached[0] < 900:
+            return cached[1]
+        result = {"air": air.fetch(profile)}
+        if preview:
+            try:
+                result["weather"] = fetch_weather(profile)
+            except HTTPException as exc:
+                result["error"] = exc.detail
+        if len(_cache) >= 128:
+            _cache.pop(next(iter(_cache)), None)
+        _cache[key] = (monotonic(), result)
+        return result
+
+
+def latest_reading(s, cid):
+    return s.scalar(
         select(Entry)
         .where(Entry.cycle == cid, Entry.kind == "weather")
         .order_by(Entry.id.desc())
+        .limit(1)
     )
+
+
+def current_cycle(s, fid, cid):
+    if (
+        s.scalar(
+            select(Cycle.id).where(Cycle.farm == fid).order_by(Cycle.id.desc()).limit(1)
+        )
+        != cid
+    ):
+        raise HTTPException(409, "Automatic updates only apply to the newest cycle.")
+
+
+@app.post("/api/cycles/{cid}/weather")
+def weather(
+    cid: int, s: DB, automatic: bool = False, refresh: bool = False
+) -> EntryView:
+    fid = get(s, Cycle, cid).farm
+    f = online_profile(s, fid, automatic)
+    if automatic:
+        current_cycle(s, fid, cid)
+    last = latest_reading(s, cid)
+    last_id = last.id if last else None
     if (
         last
-        and last.data.get("lat") == lat
-        and last.data.get("lon") == lon
-        and now() - datetime.fromisoformat(last.stamp) < timedelta(minutes=15)
         and last.data["time"][:10] == str(now().date())
+        and field.matches(last.data, f)
     ):
-        return last
-    try:
-        data = field.fetch(lat, lon, now().date())
-    except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError):
-        raise HTTPException(
-            503, "Weather unavailable or outdated. Use a manual reading below."
-        )
-    return record(s, c.farm, "weather", data, cid)
+        if automatic and last.data["source"] == "Manual":
+            return last
+        if (
+            (automatic or not refresh)
+            and last.data["source"] == "Open-Meteo"
+            and (now() - datetime.fromisoformat(last.stamp) < timedelta(minutes=15))
+        ):
+            return last
+    # Release the database connection during external I/O. Recheck before writing.
+    s.rollback()
+    data = fetch_weather(f)
+    fresh = online_profile(s, fid, automatic, lock=True)
+    if (fresh["lat"], fresh["lon"]) != (f["lat"], f["lon"]):
+        raise HTTPException(409, "Farm location changed. Please refresh.")
+    if automatic:
+        current_cycle(s, fid, cid)
+    latest = latest_reading(s, cid)
+    if latest and (latest.id != last_id or latest.data == data):
+        return latest
+    return record(s, fid, "weather", data, cid)
 
 
 @app.get("/api/history")

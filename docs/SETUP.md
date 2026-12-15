@@ -39,3 +39,7 @@ Stop the server before retraining. Load only trusted local joblib files. Standal
 
 For the prepared Windows archive, use READ ME FIRST.txt and FIRST_RUN.bat instead of the developer setup. Python 3.11 x64 and internet for pip are sufficient with the included dist and model. Subsequent launches use start.bat. Only the four original CSVs belong under data/raw in this archive. Do not include private keys, local records, reference documents or dependency directories.
 
+
+## Weather and station setup
+
+See [Farm location and provider keys](CONDITIONS.md). An upgraded source checkout needs the current backend dependencies including reverse-geocode, a rebuilt frontend and a fresh start.bat process. FIRST_RUN.bat installs the correct runtime for the team ZIP. CONNECT_STATIONS.bat is optional.

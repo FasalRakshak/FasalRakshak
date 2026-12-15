@@ -25,3 +25,5 @@ Launcher update verified against the running server. Repeated starts reuse the e
 15 December 2026. Sunset farm refresh completed after checkpoint 3dbc904. Shared 25 px backdrop blur, pill actions and responsive weather metrics are documented in DESIGN_SYSTEM.md. The build, 11 backend tests and both Chrome workflows passed. Start the app with start.bat or reload an open tab. Use the printed local URL when multiple copies are running.
 
 15 December 2026. Supabase integration verified after checkpoint 4fc1656. Use start.bat and check for PostgreSQL workspace. START_OFFLINE.bat opens the independent SQLite copy. See SUPABASE.md. No synchronization or public deployment.
+
+15 December 2026. [Location and automatic conditions](CONDITIONS.md) are available after checkpoint 58e9a0c. Existing farm settings remain off until saved with consent. Open-Meteo and OpenAQ returned live readings for the sample site. Direct data.gov.in access depends on a verified primary email and separate API key. All 19 tests, build and compiled Chrome runs passed. Launch start.bat and use the printed address.

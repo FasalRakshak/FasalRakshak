@@ -47,12 +47,21 @@ export function Modal({
   );
 }
 
-export function Weather({ data, onOpen }: { data: Row; onOpen?: () => void }) {
+export function Weather({
+  data,
+  onOpen,
+  preview = false,
+}: {
+  data: Row;
+  onOpen?: () => void;
+  preview?: boolean;
+}) {
   const content = (
     <>
       <span className="weatherTitle">
         <Thermometer size={18} />
-        Saved weather{onOpen && <ArrowUpRight size={17} />}
+        {preview ? "Weather preview" : "Saved weather"}
+        {onOpen && <ArrowUpRight size={17} />}
       </span>
       <span className="reading">
         {data.temperature}°C{" "}

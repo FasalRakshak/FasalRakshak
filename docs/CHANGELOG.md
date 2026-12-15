@@ -19,3 +19,5 @@
 - 15 Dec 2026. Checkpoint 3dbc904 preserves the team launcher update. Replaced the valley backdrop with the supplied sunset farm, unified panel blur at 25 px, updated action buttons and moved saved weather into the overview metrics.
 
 - 15 Dec 2026. Added Supabase PostgreSQL provisioning with a restricted login, one-time verified SQLite import, database indicator, explicit offline launcher and connection-aware server reuse.
+
+- 15 Dec 2026. Added one-time browser location, manual coordinates, scheduled per-farm weather and air updates, independent OpenAQ and CPCB adapters, time-stamped previews and same-day manual priority. Existing profiles default to off. Checkpoint 58e9a0c.

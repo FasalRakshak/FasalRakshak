@@ -1,3 +1,4 @@
+import { Conditions, CopyClimate, useConditions } from "./conditions";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import { api, profile, Fields, values, type Row, type Spec } from "./forms";
@@ -260,8 +261,8 @@ function App() {
       </div>
       <p>
         {demo ? "Illustrative inputs for a local demonstration. " : ""}
-        Coordinates enable weather lookup. N, P, K and pH are needed for crop
-        ranking. Use benchmark values only where the scale matches.
+        N, P, K and pH are needed for crop ranking. Use benchmark values only
+        where the scale matches.
       </p>
       {form(
         profile,
@@ -344,6 +345,23 @@ function App() {
       )}
     </article>
   );
+  const live = useConditions(id, c?.id, w, work);
+  const saved = latest("weather");
+  const matches =
+    saved &&
+    (saved.source !== "Manual" || saved.location === f?.district) &&
+    (("lat" in saved && saved.lat === f?.lat && saved.lon === f?.lon) ||
+      (saved.source === "Manual" && !("lat" in saved)));
+  const wx = c ? (matches ? saved : undefined) : live.weather;
+  const today = wx?.time.slice(0, 10) === w?.today;
+  const updates = (
+    <Conditions
+      live={live}
+      edit={() => go(1)}
+      busy={busy}
+      manual={today && wx?.source === "Manual"}
+    />
+  );
   const planning = (
     <>
       <article>
@@ -383,23 +401,15 @@ function App() {
           },
           rank?.data.inputs,
           String(rank?.id),
+          wx && today ? <CopyClimate data={wx} /> : null,
         )}
+        {!c && updates}
       </article>
       {ranks.map(ranking)}
     </>
   );
   const [rain, setRain] = useState<Row>(),
     [region, choose] = useState("");
-  const lastWeather = latest("weather");
-  const wx =
-    lastWeather &&
-    ((lastWeather.source === "Manual" &&
-      lastWeather.location === f?.district) ||
-      (lastWeather.source === "Open-Meteo" &&
-        lastWeather.lat === f?.lat &&
-        lastWeather.lon === f?.lon))
-      ? lastWeather
-      : undefined;
   const obs = hist.filter((x) => x.kind === "note");
   const schedule = c?.schedule;
   const tasks: Row[] = [];
@@ -433,7 +443,11 @@ function App() {
     a ? (
       <Weather data={a} />
     ) : (
-      <p>No saved weather. Fetch a forecast or enter a reading in Monitor.</p>
+      <p>
+        {c
+          ? "No matching weather saved. Refresh online or enter a reading in Monitor."
+          : "Preview weather before starting a crop cycle."}
+      </p>
     );
   const manage = c && (
     <>
@@ -517,31 +531,45 @@ function App() {
             Latest saved weather
           </h2>
           <button
-            disabled={busy}
-            onClick={() => run(() => save("weather", {}), "Forecast loaded")}
+            className="soft"
+            onClick={() =>
+              document
+                .querySelector<HTMLInputElement>(
+                  '#manualWeather input[name="temperature"]',
+                )
+                ?.focus()
+            }
           >
-            <CloudSun />
-            Get forecast
+            Enter manually
           </button>
         </div>
-        <p>
-          Uses your coordinates with{" "}
-          <a href="https://open-meteo.com/">Open-Meteo</a>. Cached for 15 min.
-          The latest entry replaces the previous one for screening. Check the
-          timestamp before use. Forecast totals cover each calendar day in IST.
-        </p>
         {weatherInfo(wx)}
         {forecast}
-        <h3>Enter a reading</h3>
-        {form(
-          [
-            ...climate.slice(0, 2),
-            ["rain", "Rain in past 24 h (mm)", "number", 0, 5000],
-            ["wind", "Wind (km/h)?", "number", 0, 500],
-          ],
-          "Save weather",
-          (v) => save("manual", v),
-        )}
+        {updates}
+        <p>
+          Weather from{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>{" "}
+          uses saved coordinates. Forecast totals cover each calendar day in
+          IST. Check the timestamp before using a reading.
+        </p>
+        <div id="manualWeather">
+          <h3>Enter a reading</h3>
+          <p>
+            A manual reading stays in use until midnight IST or your next
+            successful online refresh.
+          </p>
+          {form(
+            [
+              ...climate.slice(0, 2),
+              ["rain", "Rain in past 24 h (mm)", "number", 0, 5000],
+              ["wind", "Wind (km/h)?", "number", 0, 500],
+            ],
+            "Save weather",
+            (v) => save("manual", v),
+          )}
+        </div>
         <details>
           <summary>Weather history</summary>
           {hist
@@ -901,7 +929,7 @@ function App() {
     <>
       {hero}
       <div className="metrics">
-        {wx && <Weather data={wx} onOpen={() => go(4)} />}
+        {wx && <Weather data={wx} preview={!c} onOpen={() => go(c ? 4 : 2)} />}
         {[
           {
             label: "Selected crop",
@@ -1051,21 +1079,37 @@ function App() {
           </div>
           {wx ? (
             <>
-              <p>{alert.status}</p>
-              <p>
-                {obs.length
-                  ? day(obs[0].stamp) +
-                    " · " +
-                    obs[0].data.condition +
-                    " · " +
-                    obs[0].data.note
-                  : "No observations recorded."}
-              </p>
+              {c ? (
+                <p>{alert.status}</p>
+              ) : (
+                <p>
+                  Weather preview ·{" "}
+                  <a
+                    href="https://open-meteo.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open-Meteo
+                  </a>
+                </p>
+              )}
+              {c && (
+                <p>
+                  {obs.length
+                    ? day(obs[0].stamp) +
+                      " · " +
+                      obs[0].data.condition +
+                      " · " +
+                      obs[0].data.note
+                    : "No observations recorded."}
+                </p>
+              )}
               {forecast}
             </>
           ) : (
             weatherInfo(wx)
           )}
+          {updates}
         </article>
       </div>
     </>
@@ -1123,7 +1167,7 @@ function App() {
               run(() => change("config", { online: !info.config.online }))
             }
           />
-          Allow online weather requests
+          Allow online weather and air quality requests
         </label>
       </article>
       <article>

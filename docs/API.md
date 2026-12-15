@@ -5,6 +5,8 @@ Base http://127.0.0.1:8000/api. JSON bodies, ISO dates, successful responses use
 | Method and path | Request → result |
 |---|---|
 | GET /health | status, IST date, model availability and database type |
+| POST /location | lat, lon → local Indian city, state and possible district suggestion or empty object |
+| POST /farms/{fid}/conditions | empty object → air readings, optionally a weather preview |
 | GET /farms | array of id and profile |
 | POST /farms, PUT /farms/{fid} | full Profile → saved id and profile |
 | GET /farms/{fid} | profile, cycles with schedules, entries, alerts keyed by cycle, date and training ranges |
@@ -28,3 +30,9 @@ $api='http://127.0.0.1:8000/api'
 $f=Invoke-RestMethod "$api/farms" -Method Post -ContentType application/json -Body '{"name":"Sample","farmer":"Demo","state":"Maharashtra","district":"Pune","area":2,"unit":"ha","soil":"Loam","season":"Kharif","irrigation":"Available","N":90,"P":42,"K":43,"ph":6.5}'
 Invoke-RestMethod "$api/farms/$($f.id)/recommend" -Method Post -ContentType application/json -Body '{"temperature":21,"humidity":82,"rainfall":203}'
 ~~~
+
+## Automatic updates
+
+Profile accepts auto_weather (boolean, defaults to false and requires both coordinates when true). POST /farms/{fid}/conditions defaults to automatic=true and preview=false. Use preview=true before opening a cycle to include unsaved weather. Automatic calls reuse a 15-minute process cache. Use automatic=false for a user-requested refresh. Air contains model and optional openaq and cpcb results, each with a timestamp or error. Provider keys are backend-only.
+
+POST /cycles/{cid}/weather defaults to the original explicit request. automatic=true requires consent and the newest cycle, protects today’s manual reading and reuses recent saved forecasts. refresh=true on an explicit request bypasses the 15-minute cache. Both endpoints enforce the admin online setting. A 409 indicates stale location, missing opt-in or historical automatic request. POST /cycles/{cid}/manual works offline. See [conditions](CONDITIONS.md).

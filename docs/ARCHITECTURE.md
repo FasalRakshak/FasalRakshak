@@ -24,3 +24,5 @@ The data layer stores original files and farm records. Preparation checks inputs
 - scripts contains launch, build and compiled browser tests. reference holds private report copies and local test evidence.
 
 PLAN appends a ranking. Selection references it by ID. Subsequent writes carry the cycle ID. MANAGE merges generated tasks with the newest matching activity update. MONITOR adds observations and snapshots. PREDICT and ACT recompute on read for the IST date. ASSESS stores an immutable cost and area snapshot. Export gathers the viewed cycle locally.
+
+The browser requests a single location on a user click. frontend/conditions.tsx schedules the selected farm’s opt-in refresh. backend/field.py resolves nearby town names locally. backend/air.py queries independent air sources concurrently and reads private station credentials. Conditions and weather use separate requests. Weather releases the database connection during network access and checks the location, opt-in, newest cycle and intervening readings before appending. See [conditions](CONDITIONS.md).
