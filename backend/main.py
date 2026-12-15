@@ -22,7 +22,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import air, field
-from backend.database import check_postgres, database_url, open_engine
+from backend.accounts import Accounts, bind_actor, verify_policies
+from backend.database import LIVE_SCHEMA, check_postgres, database_url, open_engine
 
 Path("data").mkdir(exist_ok=True)
 engine = open_engine(database_url())
@@ -68,12 +69,23 @@ else:
     check_postgres(engine)
 
 
+accounts = None
+if (
+    engine.get_execution_options().get("schema_translate_map", {}).get(None)
+    == LIVE_SCHEMA
+):
+    verify_policies(engine)
+    accounts = Accounts.hosted(engine)
+
+
 def local_only(request: Request):
     if (
         request.method not in ("GET", "HEAD", "OPTIONS")
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
         raise HTTPException(403, "Use the local workspace")
+    if accounts and request.scope["endpoint"] not in (access, demo_login, demo_logout):
+        request.state.actor = accounts.actor(request.headers.get("authorization", ""))
 
 
 app = FastAPI(title="FasalRakshak", dependencies=[Depends(local_only)])
@@ -88,8 +100,33 @@ app.add_middleware(
 )
 
 
-def db():
+@app.get("/api/access")
+def access():
+    if accounts:
+        return {"hosted": True, "url": accounts.url, "key": accounts.key}
+    return {"hosted": False}
+
+
+@app.post("/api/demo/login")
+def demo_login(payload: dict):
+    if not accounts or not isinstance(payload.get("password"), str):
+        raise HTTPException(400, "Enter the demo password.")
+    return accounts.demo_login(payload["password"])
+
+
+@app.post("/api/demo/logout")
+def demo_logout(request: Request):
+    if accounts:
+        accounts.demo_logout(
+            request.headers.get("authorization", "").removeprefix("Demo ")
+        )
+    return {"ok": True}
+
+
+def db(request: Request):
     with Session(engine, expire_on_commit=False) as s:
+        if accounts:
+            bind_actor(s, request.state.actor)
         yield s
 
 

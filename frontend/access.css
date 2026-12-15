@@ -1,0 +1,115 @@
+.account-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 36px max(20px, calc((100% - 1140px) / 2), 9vw);
+}
+.gateway {
+  width: min(100%, 438px);
+  padding: clamp(24px, 4vw, 40px);
+  --glass: rgb(12 28 50 / 40%);
+  --blur: var(--frost) brightness(0.74);
+  box-shadow: var(--raised);
+}
+.gateway .brand {
+  padding: 0;
+  margin-bottom: 32px;
+}
+.gateway h1 {
+  font-size: clamp(26px, 3vw, 33px);
+  letter-spacing: -1px;
+  line-height: 1.18;
+}
+.gateway p {
+  margin: 8px 0 24px;
+}
+.gateway form,
+.gateway label {
+  display: grid;
+  gap: 17px;
+}
+.gateway label {
+  font-weight: 720;
+  gap: 7px;
+  font-size: 13px;
+}
+.gateway label span {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.gateway label svg {
+  width: 18px;
+  color: var(--muted);
+}
+.gateway label span > svg {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}
+.gateway input {
+  padding: 0 45px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 530;
+  background-color: #0a172a3d;
+  border-radius: 16px;
+}
+.gateway input::placeholder {
+  color: #e6edf7c9;
+  font-size: 14px;
+}
+.gateway label button {
+  position: absolute;
+  right: 3px;
+  width: 44px;
+  height: 44px;
+}
+.gateway form > button {
+  margin-top: 6px;
+  min-height: 50px;
+  font-size: 16px;
+  justify-content: space-between;
+}
+.gateway [role="alert"] {
+  color: #fff1de;
+  background: #641f2b88;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.access-change,
+.access-demo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.access-demo {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.access-demo button {
+  color: white;
+  gap: 8px;
+}
+aside button.sign-out {
+  justify-content: center;
+  margin: 10px auto 0;
+  border: var(--rim);
+  background: #101f392e;
+}
+@media (max-width: 730px) {
+  .account-screen {
+    padding: 20px 14px;
+    justify-items: center;
+  }
+  .gateway .brand {
+    margin-bottom: 24px;
+  }
+  .access-change {
+    font-size: 13px;
+  }
+}

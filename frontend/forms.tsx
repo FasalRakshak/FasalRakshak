@@ -1,3 +1,4 @@
+import { authorization, clearSession } from "./session";
 import { useRef, useState } from "react";
 import { LocateFixed, PencilLine } from "lucide-react";
 export async function api(
@@ -8,9 +9,14 @@ export async function api(
 ) {
   const r = await fetch("/api/" + path, {
     method,
-    headers: { "Content-Type": "application/json", "X-Admin": token },
+    headers: {
+      ...(await authorization()),
+      "Content-Type": "application/json",
+      "X-Admin": token,
+    },
     body: JSON.stringify(body),
   });
+  if (r.status === 401) clearSession();
   const d = await r.json();
   if (!r.ok)
     throw Error(

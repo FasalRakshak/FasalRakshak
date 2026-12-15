@@ -22,3 +22,5 @@
 
 - 15 Dec 2026. Added one-time browser location, manual coordinates, scheduled per-farm weather and air updates, independent OpenAQ and CPCB adapters, time-stamped previews and same-day manual priority. Existing profiles default to off. Checkpoint 58e9a0c.
 - 15 Dec 2026. Prepared the GitHub source checkout. Expanded ignore rules, specified Windows launcher line endings and documented the difference between setup.bat for source and FIRST_RUN.bat for the prepared archive. No runtime credentials or raw CSVs belong in Git.
+
+16 December 2026. Added Render sign-up, sign-in, sign-out and ownership policies. The original password opens only the shared demo.

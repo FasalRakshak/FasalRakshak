@@ -36,3 +36,7 @@ Invoke-RestMethod "$api/farms/$($f.id)/recommend" -Method Post -ContentType appl
 Profile accepts auto_weather (boolean, defaults to false and requires both coordinates when true). POST /farms/{fid}/conditions defaults to automatic=true and preview=false. Use preview=true before opening a cycle to include unsaved weather. Automatic calls reuse a 15-minute process cache. Use automatic=false for a user-requested refresh. Air contains model and optional openaq and cpcb results, each with a timestamp or error. Provider keys are backend-only.
 
 POST /cycles/{cid}/weather defaults to the original explicit request. automatic=true requires consent and the newest cycle, protects today’s manual reading and reuses recent saved forecasts. refresh=true on an explicit request bypasses the 15-minute cache. Both endpoints enforce the admin online setting. A 409 indicates stale location, missing opt-in or historical automatic request. POST /cycles/{cid}/manual works offline. See [conditions](CONDITIONS.md).
+
+## Hosted access
+
+GET /api/access returns the workspace mode and, on Render, public Auth configuration. Personal clients send a Supabase access token as Authorization Bearer. POST /api/demo/login with a password returns a shared demo token. Use Authorization Demo with that token until POST /api/demo/logout or expiration. Other hosted API requests require authentication. Missing sessions return 401 and inaccessible farm records return 404. Administrator routes also require X-Admin.

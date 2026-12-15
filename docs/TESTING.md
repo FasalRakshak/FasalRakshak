@@ -55,3 +55,5 @@ The compiled dashboard displayed both live feeds and the five-day forecast in a 
 ## Source checkout verification, 15 December 2026
 
 Exported the Git index to a fresh temporary directory. Verified that Windows launchers checked out with CRLF and that no data, installed environment or built UI was present. With no training CSV, setup.bat created data/raw, reported the missing input and exited. After supplying the four original CSVs, setup.bat installed the dependencies, built the interface, trained the model and returned success. All 20 backend tests passed in that environment. The ignore checks covered 26 private or generated paths and nine intended source files. No tracked files matched the final ignore rules.
+
+For the hosted isolation test, install pgserver==0.1.4 in a development environment and run `python -m scripts.check_accounts`. This creates a temporary PostgreSQL cluster with two simulated Supabase users and a demo session. It tests ownership, hidden records, session expiry on logout, invalid tokens and administrator protection. Run the normal run_tests.bat for the existing desktop workflow.

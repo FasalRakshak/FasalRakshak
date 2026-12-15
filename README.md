@@ -54,8 +54,8 @@ Run **run_tests.bat** after setup for backend tests, the production build and Ch
 
 ## Render college demonstration
 
-The Docker service runs backend.demo on the free plan. Sign in with username **demo** and the private password supplied by the presenter. Everyone sharing the password can view and edit the same persistent records. Use fictional data and sample coordinates. The hosted workspace uses a separate Supabase schema and login from the desktop workspace. Farm records survive Render restarts and deployments.
+The Docker service runs backend.demo on the free plan. Choose **Sign up** to register with Supabase Auth or **Sign in** to return to your private farms. Use **Sign out** in the navigation menu before leaving a shared device. Use **Open shared demo** and the presenter's original password for the two example farms. Anyone with that password can edit the demo records. Use fictional data and sample coordinates there. Personal accounts start empty. The desktop workspace stays separate.
 
-Configure the required FASAL_LIVE_DB secret as described in [Supabase setup](docs/SUPABASE.md#render-workspace).
+Configure FASAL_LIVE_DB and SUPABASE_PUBLISHABLE_KEY as described in [Supabase setup](docs/SUPABASE.md#render-workspace). With email confirmation disabled for a demonstration, an email address is an unverified identifier. Enable confirmation and configure SMTP before relying on address ownership or password recovery.
 
 For a new service, use render.yaml and set DEMO_PASSWORD to a unique random password of at least 16 characters in the dashboard. A secret file named demo-password takes precedence. Use one service per demo. The readiness check is /readyz. Manual deployments use main. The hosted app uses Open-Meteo without private station credentials. The district lookup CSV stays private, so type the state and district or use example inputs. Administration requires a separately configured FASAL_ADMIN. The model checksum in Dockerfile must be updated when intentionally replacing the trusted artifact.

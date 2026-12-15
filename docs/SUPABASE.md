@@ -20,7 +20,7 @@ The owner password is used for provisioning only. Setup stores a separate login 
 
 ## Data and access boundaries
 
-One database represents one shared workspace. Every connected installation can access the same farms, coordinates, crop cycles and settings. There is no farmer-level authentication. The app remains bound to 127.0.0.1. Do not expose this backend publicly. Each installation uses its own local admin key. Sharing a clean ZIP does not grant access to the live project.
+The desktop schema represents one shared workspace. Every connected installation can access the same farms, coordinates, crop cycles and settings. Desktop installations have no farmer-level authentication. The app remains bound to 127.0.0.1. Do not expose this backend publicly. Each installation uses its own local admin key. Sharing a clean ZIP does not grant access to the live project.
 
 The restricted login belongs to the fasal_workspace group. Row-level security policies authorize this group for the shared workspace. Grants permit farm creation and profile updates, append-only cycles and entries, and settings management. The app has no schema creation permission. New trusted installations require separate provisioning. Keep private data and credentials out of shared archives. To retire a login, a project owner can disable that installation's generated fasal_ role in Supabase. Do not revoke the group used by the other installations.
 
@@ -47,6 +47,14 @@ If the project is paused, resume it in the dashboard and restart the launcher. V
 
 The hosted app uses the same project with a separate schema, `fasalrakshak_live`. Select that schema in Table Editor for live records. The desktop schema stays private. There is no synchronization between them.
 
-For a fresh installation, apply `supabase/migrations/20261215160000_live_farm_workspace.sql` once as the project owner. Create a dedicated login with a random name starting with `fasal_live_` and a strong unique password. Grant it membership only in `fasal_live_workspace`. Use the Supabase session pooler URI with that login and project suffix, port 5432, database `postgres` and no query parameters. Save it only as the Render backend secret `FASAL_LIVE_DB`. Never use the owner or desktop credentials. The backend verifies TLS using the bundled CA.
+For a fresh installation, apply `supabase/migrations/20261215160000_live_farm_workspace.sql` and then `supabase/migrations/20261216090000_live_farm_ownership.sql` once as the project owner. Create a dedicated login with a random name starting with `fasal_live_` and a strong unique password. Grant it membership only in `fasal_live_workspace`. Use the Supabase session pooler URI with that login and project suffix, port 5432, database `postgres` and no query parameters. Save it only as the Render backend secret `FASAL_LIVE_DB`. Never use the owner or desktop credentials. The backend verifies TLS using the bundled CA.
 
 On deployment, check the authenticated `/api/health` response for PostgreSQL and compare farm IDs and profiles with the previous deployment. The hosted process refuses to start if the connection fails or the login can access the desktop schema. Keep the same secret on subsequent deployments. Only saved records persist. Back up the live schema separately before destructive changes.
+
+### Personal accounts
+
+Enable email/password sign-ups in Supabase Authentication. Set the project's modern publishable key as SUPABASE_PUBLISHABLE_KEY on Render. The server derives the project URL from the pooler username. Never use a service role or secret key. The demo can use instant registration by disabling Confirm email in Sign In / Providers. This setting is project-wide. Users can register addresses they do not own. For verified accounts configure SMTP, site URL and confirmation redirects before enabling confirmation.
+
+Supabase Auth manages personal passwords. The client stores sessions per browser tab, refreshes access tokens and signs out from the sidebar. FastAPI validates bearer tokens with the project's Auth user endpoint and sets the returned UUID on each PostgreSQL transaction. Restrictive policies filter farms by owner and restrict cycles and entries through the parent farm. Missing identity grants no farm access. Existing NULL owners belong exclusively to the shared demo, which uses a temporary server session lasting at most eight hours or until process restart. Never roll back by removing ownership policies.
+
+Administration retains a separate key for site-wide settings and reference data. It does not grant access to other accounts' farms. The ownership foreign key prevents deleting a user with farms until their records are explicitly handled.

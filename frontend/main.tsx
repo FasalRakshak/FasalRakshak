@@ -10,8 +10,11 @@ import { api, profile, Fields, values, type Row, type Spec } from "./forms";
 import "@fontsource-variable/manrope";
 import "./system.css";
 import "./style.css";
+import { Access } from "./access";
+import { signOut, type Account } from "./session";
 import { Modal, Weather, RainChart, Spending } from "./glass";
 import {
+  LogOut,
   Bell,
   ChartPie,
   ClipboardCheck,
@@ -125,10 +128,11 @@ const climate: Spec[] = [
   ["humidity", "Humidity (%)", "number", 0, 100],
   ["rainfall", "Rainfall (mm)", "number"],
 ];
-function App() {
+function App({ account }: { account?: Account }) {
+  const store = account ? sessionStorage : localStorage;
   const [farms, setFarms] = useState<Row[]>([]),
     [w, work] = useState<Row>(),
-    [id, setId] = useState(Number(localStorage.farm) || 0),
+    [id, setId] = useState(Number(store.farm) || 0),
     [cid, cycle] = useState(0),
     [page, show] = useState(0),
     [menu, toggle] = useState(false),
@@ -191,7 +195,7 @@ function App() {
     setFarms(list);
     work(data);
     setId(n);
-    localStorage.farm = n;
+    store.farm = n;
   }
   useEffect(() => {
     api("health")
@@ -1418,16 +1422,26 @@ function App() {
         })}
         <footer>
           <span className="avatar">
-            {f?.farmer?.slice(0, 1).toUpperCase() || <Tractor />}
+            {(account?.label || f?.farmer)?.slice(0, 1).toUpperCase() || (
+              <Tractor />
+            )}
           </span>
           <div>
-            <b>{f?.farmer || "FasalRakshak"}</b>
+            <b title={account?.label}>
+              {account?.label || f?.farmer || "FasalRakshak"}
+            </b>
             <span>
               <i />
               {database ? database + " workspace" : "Workspace"}
             </span>
           </div>
         </footer>
+        {account && (
+          <button className="sign-out" onClick={signOut}>
+            <LogOut size={17} />
+            Sign out
+          </button>
+        )}
       </aside>
       <main inert={menu} data-page={pages[page]}>
         <header>
@@ -1588,4 +1602,6 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Access>{(account) => <App account={account} />}</Access>,
+);

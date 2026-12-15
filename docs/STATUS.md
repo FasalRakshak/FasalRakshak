@@ -31,3 +31,5 @@ Launcher update verified against the running server. Repeated starts reuse the e
 15 December 2026. GitHub preparation follows 76676a0. For a clone, follow README.md and obtain the four CSVs privately. Source setup rebuilds the UI and trains the model. The checked-in .env.example documents optional process variables. Keep credentials and team archives on the local computer.
 
 Render demo preparation includes the approved model snapshot, annual rainfall archive, a password gate, and an isolated persistent Supabase workspace in fasalrakshak_live. Windows and Supabase launchers remain separate. See README.md.
+
+16 December 2026. The Render entry point supports individual Supabase Auth accounts and a separate shared demo. Desktop and offline behavior stays single-workspace. See SUPABASE.md for configuration and deployment checks.
