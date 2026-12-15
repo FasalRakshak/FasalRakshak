@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import secrets
@@ -13,6 +14,12 @@ import uvicorn
 HOST = "127.0.0.1"
 
 
+def instance_id():
+    # Vite's index references hashed assets. Distinguish builds and extracted folders.
+    index = Path("frontend/dist/index.html").resolve()
+    return hashlib.sha256(bytes(index) + b"\0" + index.read_bytes()).hexdigest()
+
+
 def running(port):
     conn = HTTPConnection(HOST, port, timeout=1)
     try:
@@ -20,7 +27,9 @@ def running(port):
         def read(path):
             conn.request("GET", path)
             response = conn.getresponse()
-            if response.status != 200:
+            if response.status != 200 or response.getheader(
+                "X-Fasal-Instance"
+            ) != instance_id():
                 return None
             return json.loads(response.read(1024 * 1024))
 
@@ -77,7 +86,11 @@ def launch():
         from backend.main import app, model
 
         model()
-        server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app, host=HOST, port=port, headers=[("X-Fasal-Instance", instance_id())]
+            )
+        )
 
         def open_when_ready():
             for _ in range(100):

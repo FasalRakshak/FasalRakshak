@@ -28,6 +28,9 @@ def test_reuse_and_fallback(monkeypatch, tmp_path):
                 assert proc.poll() is None
                 time.sleep(0.2)
             assert launch.running(ports[1])
+            with monkeypatch.context() as context:
+                context.setattr(launch, "instance_id", lambda: "other-copy")
+                assert not launch.running(ports[1])
             result = subprocess.run(
                 [sys.executable, "-c", code],
                 env=env,
