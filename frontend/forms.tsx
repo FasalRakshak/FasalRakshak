@@ -47,6 +47,18 @@ export const profile: Spec[] = [
   ["K", "Potassium?", "number"],
   ["ph", "Soil pH?", "number", 0, 14],
 ];
+export function DatasetCredits() {
+  return (
+    <a
+      href="https://github.com/FasalRakshak/FasalRakshak/blob/main/DATASET_LICENSES.md"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Data sources &amp; licenses
+    </a>
+  );
+}
+
 function FarmLocation({ data }: { data: Row }) {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -87,14 +99,18 @@ function FarmLocation({ data }: { data: Row }) {
             hint =
               "Near " +
               [place.city, place.state].filter(Boolean).join(", ") +
-              ". Check the state and district.";
+              (place.district
+                ? ". Suggested district: " +
+                  place.district +
+                  ". Check before saving."
+                : ". No district match. Enter the district manually.");
             const state = input("state"),
               district = input("district");
-            if (!state.value && !district.value && place.state)
+            if (!state.value.trim() && !district.value.trim() && place.state)
               state.value = place.state;
             if (
-              !district.value &&
-              state.value.toLowerCase() === place.state?.toLowerCase() &&
+              !district.value.trim() &&
+              state.value.trim().toLowerCase() === place.state?.toLowerCase() &&
               place.district
             )
               district.value = place.district;
@@ -164,6 +180,8 @@ function FarmLocation({ data }: { data: Row }) {
             >
               GeoNames
             </a>
+            {" · "}
+            <DatasetCredits />
           </p>
         )}
       </div>

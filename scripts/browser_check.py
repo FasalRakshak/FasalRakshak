@@ -284,6 +284,7 @@ with sync_playwright() as pw:
         fill("key", "browser-test")
         click("Unlock")
         see("Model evaluation")
+        expect(page.locator("summary").filter(has_text=".csv · Match")).to_have_count(4)
         page.locator("summary").filter(has_text="Confusion matrix").click()
         shot("admin")
         matrix = page.get_by_role("region", name="Confusion matrix")

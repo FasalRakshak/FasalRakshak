@@ -6,7 +6,15 @@ import {
 } from "./conditions";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
-import { api, profile, Fields, values, type Row, type Spec } from "./forms";
+import {
+  DatasetCredits,
+  api,
+  profile,
+  Fields,
+  values,
+  type Row,
+  type Spec,
+} from "./forms";
 import "@fontsource-variable/manrope";
 import "./system.css";
 import "./style.css";
@@ -632,7 +640,8 @@ function App({ account }: { account?: Account }) {
         </h2>
         <p>
           India, 1901–2015 · Annual subdivision totals, assumed mm. Gaps
-          indicate unavailable records. Choose the region manually.
+          indicate unavailable records. Choose the region manually.{" "}
+          <DatasetCredits />
         </p>
         {!rain ? (
           <button
@@ -1205,8 +1214,8 @@ function App({ account }: { account?: Account }) {
           Dataset inventory
         </h2>
         <p>
-          Match compares the current file with its recorded hash. Provenance
-          still requires independent review.
+          “Match” means the file matches the original Kaggle download.{" "}
+          <DatasetCredits />
         </p>
         {Object.entries(info.inventory).map(([name, d]: any) => (
           <details key={name}>

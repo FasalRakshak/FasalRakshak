@@ -24,3 +24,5 @@
 - 15 Dec 2026. Prepared the GitHub source checkout. Expanded ignore rules, specified Windows launcher line endings and documented the difference between setup.bat for source and FIRST_RUN.bat for the prepared archive. No runtime credentials or raw CSVs belong in Git.
 
 16 December 2026. Added Render sign-up, sign-in, sign-out and ownership policies. The original password opens only the shared demo.
+
+16 December 2026. Included four approved Kaggle CSVs with attribution, SHA-256 checks and district suggestions on Render. Other local data stays excluded.

@@ -1,4 +1,3 @@
-import hashlib
 import hmac
 import json
 import logging
@@ -21,7 +20,7 @@ from sqlalchemy import JSON, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import air, field
+from backend import air, datasets, field
 from backend.accounts import Accounts, bind_actor, verify_policies
 from backend.database import LIVE_SCHEMA, check_postgres, database_url, open_engine
 
@@ -699,22 +698,10 @@ class AdminView(BaseModel):
 
 @app.get("/api/admin", dependencies=[Depends(admin)])
 def info(s: DB) -> AdminView:
-    inventory = json.loads(Path("reports/inventory.json").read_text())
-    for name, data in inventory.items():
-        path = Path("data/raw") / name
-        data["status"] = (
-            (
-                "Match"
-                if hashlib.sha256(path.read_bytes()).hexdigest() == data["sha256"]
-                else "Changed"
-            )
-            if path.exists()
-            else "Missing"
-        )
     cfg = s.get(Setting, "config")
     return AdminView(
         database=storage,
-        inventory=inventory,
+        inventory=datasets.inventory(),
         model=report(),
         loaded=artifact_ready(),
         config=cfg.value if cfg else dict(online=True),

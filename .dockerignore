@@ -8,6 +8,20 @@
 !deploy/rainfall.json
 !reports/
 !reports/*.json
+!data/
+data/*
+!data/raw/
+data/raw/*
+!data/raw/Crop_recommendation.csv
+!data/raw/Custom_Crops_yield_Historical_Dataset.csv
+!data/raw/district wise rainfall normal.csv
+!data/raw/rainfall in india 1901-2015.csv
+!DATASET_LICENSES.md
+!licenses/
+licenses/*
+!licenses/Apache-2.0.txt
+!licenses/CC-BY-SA-4.0.txt
+!licenses/CC0-1.0.txt
 !frontend/
 !frontend/*.tsx
 !frontend/*.ts

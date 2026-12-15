@@ -6,11 +6,7 @@ FasalRakshak is a B.Tech minor project for planning and reviewing a crop cycle. 
 
 Use Windows x64 with Python 3.11 and the Python launcher, Node.js 24 and pnpm 11. Run commands in PowerShell from the repository root. The first setup needs internet access.
 
-1. Get the four original CSVs from the project team. The [dataset guide](docs/DATASETS.md) lists their exact filenames. Create the input folder and put the files inside it.
-
-   ~~~powershell
-   New-Item -ItemType Directory -Force -Path .\data\raw
-   ~~~
+1. The four CSVs in [data/raw](data/raw) come with the clone. Review [dataset credits and licenses](DATASET_LICENSES.md) before reuse. The combined yield file includes ICRISAT material for non-commercial use. Check the original files with `.venv/Scripts/python.exe -m backend.datasets` after setup.
 
 2. Install dependencies, build the interface and train the local crop model.
 
@@ -46,7 +42,7 @@ See the [college demonstration](docs/DEMO.md) and [viva guide](docs/VIVA.md). On
 - A new installation starts with an empty local workspace. [Supabase setup](docs/SUPABASE.md) is optional. Keep the app on a trusted PC. It has no separate farmer accounts.
 - To get automatic conditions, open **Farms**, confirm the location, opt into updates and save. Open-Meteo works without a station key. See [location and station setup](docs/CONDITIONS.md) for OpenAQ and data.gov.in.
 - [.env.example](.env.example) lists optional process variables. The application does not load dotenv files. Use the Windows connection tools for private credentials.
-- Git excludes raw CSVs, local records, keys, local training outputs, dependencies and builds. The hosted demo includes an approved copy of the trained model and annual rainfall summaries in deploy/. Share only authorized data and keep your working folder private. Review staged changes before publishing.
+- Git excludes additional CSVs, local records, keys, local training outputs, dependencies and builds. The hosted demo includes an approved copy of the trained model and annual rainfall summaries in deploy/. Share only authorized data and keep your working folder private. Review staged changes before publishing.
 
 ## Development
 
@@ -58,4 +54,4 @@ The Docker service runs backend.demo on the free plan. Choose **Sign up** to reg
 
 Configure FASAL_LIVE_DB and SUPABASE_PUBLISHABLE_KEY as described in [Supabase setup](docs/SUPABASE.md#render-workspace). With email confirmation disabled for a demonstration, an email address is an unverified identifier. Enable confirmation and configure SMTP before relying on address ownership or password recovery.
 
-For a new service, use render.yaml and set DEMO_PASSWORD to a unique random password of at least 16 characters in the dashboard. A secret file named demo-password takes precedence. Use one service per demo. The readiness check is /readyz. Manual deployments use main. The hosted app uses Open-Meteo without private station credentials. The district lookup CSV stays private, so type the state and district or use example inputs. Administration requires a separately configured FASAL_ADMIN. The model checksum in Dockerfile must be updated when intentionally replacing the trusted artifact.
+For a new service, use render.yaml and set DEMO_PASSWORD to a unique random password of at least 16 characters in the dashboard. A secret file named demo-password takes precedence. Use one service per demo. The readiness check is /readyz. Manual deployments use main. The hosted app uses Open-Meteo without private station credentials. In Farms, select **Use my location** to suggest a state and district. Confirm the names before saving. Enter the district manually when no reliable match is available. Administration requires a separately configured FASAL_ADMIN. The model checksum in Dockerfile must be updated when intentionally replacing the trusted artifact.

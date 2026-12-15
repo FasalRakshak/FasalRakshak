@@ -18,9 +18,15 @@ service-account*.json
 /supabase/.branches/
 
 # Private inputs, local workspaces, database sidecars and exports
-data/
+data/*
 reference/
 *.csv
+!/data/raw/
+/data/raw/*
+!/data/raw/Crop_recommendation.csv
+!/data/raw/Custom_Crops_yield_Historical_Dataset.csv
+!/data/raw/district wise rainfall normal.csv
+!/data/raw/rainfall in india 1901-2015.csv
 *.db*
 *.sqlite*
 *.dump

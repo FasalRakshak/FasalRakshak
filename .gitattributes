@@ -4,6 +4,9 @@
 .gitattributes text eol=lf
 .env.example text eol=lf
 
+# Hashes in reports/inventory.json refer to the original Kaggle bytes.
+data/raw/*.csv -text -diff
+
 # Keep source artwork byte-for-byte intact.
 *.png binary
 *.jpg binary

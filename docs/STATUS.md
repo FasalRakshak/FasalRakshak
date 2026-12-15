@@ -33,3 +33,5 @@ Launcher update verified against the running server. Repeated starts reuse the e
 Render demo preparation includes the approved model snapshot, annual rainfall archive, a password gate, and an isolated persistent Supabase workspace in fasalrakshak_live. Windows and Supabase launchers remain separate. See README.md.
 
 16 December 2026. The Render entry point supports individual Supabase Auth accounts and a separate shared demo. Desktop and offline behavior stays single-workspace. See SUPABASE.md for configuration and deployment checks.
+
+16 December 2026. Git and the Render build include exactly four audited CSVs in data/raw. Follow DATASET_LICENSES.md for credits and restrictions. The four files supersede older manual copy instructions. The live farm form can use location permission to suggest state and district. Manual corrections remain available.

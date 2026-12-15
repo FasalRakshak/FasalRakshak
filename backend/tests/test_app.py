@@ -1,5 +1,6 @@
 import os
 import tempfile
+from datetime import date
 from pathlib import Path
 
 os.environ["FASAL_DB"] = (
@@ -8,6 +9,7 @@ os.environ["FASAL_DB"] = (
 os.environ["FASAL_ADMIN"] = "test-only"
 from fastapi.testclient import TestClient
 
+from backend import field
 from backend.main import app
 
 c = TestClient(app)
@@ -58,11 +60,6 @@ def test_plan():
         c.post(url + "/recommend", json=dict(climate, rainfall=500)).status_code == 422
     )
     assert c.post(url + "/recommend", json={}).status_code == 422
-
-
-from datetime import date
-
-from backend import field
 
 
 def test_calendar():
@@ -165,7 +162,10 @@ def test_admin():
     headers = {"X-Admin": "test-only"}
     assert c.get("/api/admin").status_code == 403
     assert c.put("/api/admin/config", json=dict(online=False)).status_code == 403
-    assert c.get("/api/admin", headers=headers).json()["loaded"]
+    info = c.get("/api/admin", headers=headers).json()
+    assert info["loaded"]
+    assert len(info["inventory"]) == 4
+    assert {row["status"] for row in info["inventory"].values()} == {"Match"}
     for value in (False, True):
         assert c.put(
             "/api/admin/config", headers=headers, json=dict(online=value)
@@ -413,3 +413,14 @@ def test_browser_weather_fallback(monkeypatch):
     assert c.post(endpoint, json=payload).json()["data"]["humidity"] == 61
     c.post(f"/api/cycles/{j}/manual", json=dict(rain=12, humidity=80, temperature=23))
     assert c.post(endpoint, json=payload).json()["data"]["source"] == "Manual"
+
+
+def test_district_suggestions():
+    assert field._district("Maharashtra", "Sangli", "Ashta") == "Sangli"
+    assert field._district("Maharashtra", "Pune Division", "Kolhāpur") == "Kolhāpur"
+    assert field._district("Maharashtra", "Pune Division", "Pimpri") == ""
+    assert (
+        field._district("Karnataka", "Bangalore Urban", "Bengaluru")
+        == "Bangalore Urban"
+    )
+    assert field._district("Karnataka", "", "Pune") == ""

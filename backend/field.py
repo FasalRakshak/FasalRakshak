@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
@@ -45,12 +46,44 @@ class Reading(BaseModel):
     rain: float = Field(ge=0, le=5000)
 
 
-def nearby(lat, lon):
-    import os
+def _place_key(name):
+    # GeoNames may use diacritics such as Kolhāpur, while IMD uses KOLHAPUR.
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", name.casefold()) if c.isalnum()
+    )
 
-    # Hosted demos omit the district CSV. Coordinates remain editable.
-    if not os.path.isfile("data/raw/district wise rainfall normal.csv"):
-        return {}
+
+@lru_cache(maxsize=1)
+def _district_names():
+    rows = pd.read_csv(
+        "data/raw/district wise rainfall normal.csv",
+        usecols=["STATE_UT_NAME", "DISTRICT"],
+    )
+    return {(_place_key(s), _place_key(d)) for s, d in rows.itertuples(index=False)}
+
+
+def _district(state, county, city):
+    # Match within the same state. Divisions can cover several districts.
+    state_key = _place_key(state)
+    state_key = {
+        "odisha": "orissa",
+        "uttarakhand": "uttaranchal",
+        "chhattisgarh": "chatisgarh",
+        "puducherry": "pondicherry",
+        "himachalpradesh": "himachal",
+    }.get(state_key, state_key)
+    for name in (county.removesuffix(" District"), city):
+        key = _place_key(name)
+        if not key or key.endswith("division"):
+            continue
+        if key == "bangaloreurban" and state_key == "karnataka":
+            key = "bangaloreurb"
+        if (state_key, key) in _district_names():
+            return name
+    return ""
+
+
+def nearby(lat, lon):
     import reverse_geocode
     from backend.air import distance
 
@@ -58,16 +91,11 @@ def nearby(lat, lon):
     if place["country_code"] != "IN" or distance(lat, lon, place) > 30:
         return {}
     state, city = place.get("state", ""), place["city"]
-    # City and district boundaries are different. Only suggest a matching district name.
-    districts = pd.read_csv(
-        "data/raw/district wise rainfall normal.csv",
-        usecols=["STATE_UT_NAME", "DISTRICT"],
-    )
-    match = (
-        (districts.STATE_UT_NAME.str.strip().str.casefold() == state.casefold())
-        & (districts.DISTRICT.str.strip().str.casefold() == city.casefold())
-    ).any()
-    return dict(city=city, state=state, district=city if match else "")
+    try:
+        district = _district(state, place.get("county", ""), city)
+    except FileNotFoundError:
+        district = ""
+    return dict(city=city, state=state, district=district)
 
 
 def matches(data, profile):
