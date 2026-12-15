@@ -147,8 +147,6 @@ export function Conditions({
   busy: boolean;
   manual: boolean;
 }) {
-  const air = live.air,
-    estimate = air?.model;
   return (
     <div className="conditions">
       <div className="conditionActions">
@@ -185,83 +183,96 @@ export function Conditions({
         </p>
         {live.issue && <p className="updateError">{live.issue}</p>}
       </div>
-      {estimate && (
-        <section className="airReadings" aria-label="Air quality">
-          <h3>
-            <Wind size={18} /> Air quality
-          </h3>
-          {estimate.error ? (
-            <p>Model estimate · {estimate.error}</p>
-          ) : (
-            <>
-              <div className="airValues">
-                <div>
-                  US AQI<b>{estimate.aqi}</b>
-                </div>
-                <div>
-                  PM2.5<b>{estimate.pm25} µg/m³</b>
-                </div>
-                <div>
-                  PM10<b>{estimate.pm10} µg/m³</b>
-                </div>
+    </div>
+  );
+}
+
+export function AirReadings({ air }: { air?: Row }) {
+  const estimate = air?.model;
+  if (!estimate) return null;
+  return (
+    <section className="airReadings" aria-label="Air quality">
+      <div>
+        <h3>
+          <Wind size={18} /> Air quality
+        </h3>
+        {estimate.error ? (
+          <p>Model estimate · {estimate.error}</p>
+        ) : (
+          <>
+            <div className="airValues">
+              <div>
+                US AQI<b>{estimate.aqi}</b>
               </div>
-              <p>Model estimate · {stamp(estimate.time)}</p>
-            </>
-          )}
-          <p>
+              <div>
+                PM2.5<b>{estimate.pm25} µg/m³</b>
+              </div>
+              <div>
+                PM10<b>{estimate.pm10} µg/m³</b>
+              </div>
+            </div>
+            <p>Model estimate · {stamp(estimate.time)}</p>
+          </>
+        )}
+        <p>
+          <a
+            href="https://atmosphere.copernicus.eu/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CAMS ENSEMBLE
+          </a>{" "}
+          via{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>
+        </p>
+      </div>
+      {(["openaq", "cpcb"] as const).map((k) => {
+        const station = air?.[k];
+        if (!station) return null;
+        const aq = k === "openaq";
+        return (
+          <div key={k} className="station">
             <a
-              href="https://atmosphere.copernicus.eu/"
+              href={
+                aq
+                  ? "https://explore.openaq.org/"
+                  : "https://data.gov.in/catalog/real-time-air-quality-index"
+              }
               target="_blank"
               rel="noreferrer"
             >
-              CAMS ENSEMBLE
-            </a>{" "}
-            via{" "}
-            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-              Open-Meteo
+              {aq ? "OpenAQ" : "CPCB · data.gov.in"}
             </a>
-          </p>
-          {(["openaq", "cpcb"] as const).map((k) => {
-            const station = air?.[k];
-            if (!station) return null;
-            const aq = k === "openaq";
-            return (
-              <div key={k} className="station">
-                <a
-                  href={
-                    aq
-                      ? "https://explore.openaq.org/"
-                      : "https://www.data.gov.in/"
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {aq ? "OpenAQ" : "CPCB · data.gov.in"}
-                </a>
-                {station.error ? (
-                  <p>{station.error}</p>
-                ) : (
-                  <>
-                    <b>
-                      {aq
-                        ? "PM2.5 " + station.value + " µg/m³"
-                        : "Reported PM2.5 average " + station.value}
-                    </b>
-                    <p>
-                      {station.station} · {station.km} km away
-                    </p>
-                    <p>
-                      {station.provider && station.provider + " · "}
-                      {stamp(station.time)}
-                    </p>
-                  </>
+            {station.error ? (
+              <p>{station.error}</p>
+            ) : (
+              <>
+                <b>
+                  {aq
+                    ? "PM2.5 " + station.value + " µg/m³"
+                    : "Reported PM2.5 average " + station.value}
+                </b>
+                {!aq && (
+                  <p>
+                    The source gives no unit for this average. Avoid comparing
+                    it directly with µg/m³ or US AQI.
+                  </p>
                 )}
-              </div>
-            );
-          })}
-        </section>
-      )}
-    </div>
+                <p>
+                  {station.station} · {station.km} km away
+                </p>
+                <p>
+                  {station.provider && station.provider + " · "}
+                  {stamp(station.time)}
+                </p>
+              </>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 

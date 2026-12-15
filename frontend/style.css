@@ -1349,6 +1349,9 @@ input[type="checkbox"] {
   font-weight: 750;
 }
 .airReadings {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
   margin: 16px 0;
   background: var(--control);
   box-shadow: var(--stroke);
@@ -1361,6 +1364,7 @@ input[type="checkbox"] {
   margin: 0 0 12px;
 }
 .airReadings p {
+  font-size: 13px;
   margin: 4px 0 0;
 }
 .airValues {
@@ -1375,9 +1379,25 @@ input[type="checkbox"] {
   display: block;
 }
 .station {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+.outlook .airReadings {
+  margin-bottom: 0;
+}
+.outlook .airReadings:first-child {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+@media (max-width: 680px) {
+  .station {
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
 }
 .station a {
   display: inline-block;

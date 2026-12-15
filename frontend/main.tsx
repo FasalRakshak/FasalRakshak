@@ -1,4 +1,9 @@
-import { Conditions, CopyClimate, useConditions } from "./conditions";
+import {
+  AirReadings,
+  Conditions,
+  CopyClimate,
+  useConditions,
+} from "./conditions";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import { api, profile, Fields, values, type Row, type Spec } from "./forms";
@@ -354,13 +359,19 @@ function App() {
       (saved.source === "Manual" && !("lat" in saved)));
   const wx = c ? (matches ? saved : undefined) : live.weather;
   const today = wx?.time.slice(0, 10) === w?.today;
-  const updates = (
+  const updateControls = (
     <Conditions
       live={live}
       edit={() => go(1)}
       busy={busy}
       manual={today && wx?.source === "Manual"}
     />
+  );
+  const updates = (
+    <>
+      {updateControls}
+      <AirReadings air={live.air} />
+    </>
   );
   const planning = (
     <>
@@ -1104,14 +1115,27 @@ function App() {
                     : "No observations recorded."}
                 </p>
               )}
-              {forecast}
             </>
           ) : (
             weatherInfo(wx)
           )}
-          {updates}
+          {updateControls}
         </article>
       </div>
+      {(forecast || live.air) && (
+        <article className="outlook">
+          {forecast && (
+            <>
+              <h2>
+                <CloudSun />
+                Five-day forecast
+              </h2>
+              {forecast}
+            </>
+          )}
+          <AirReadings air={live.air} />
+        </article>
+      )}
     </>
   );
   const [token, setToken] = useState(""),

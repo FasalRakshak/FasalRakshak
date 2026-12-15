@@ -31,7 +31,16 @@ def keys():
 
 
 def get(url, **options):
-    return httpx.get(url, timeout=5, **options).raise_for_status().json()
+    headers = {
+        "User-Agent": "FasalRakshak/1.0 (college demo)",
+        "Accept": "application/json",
+    }
+    headers.update(options.pop("headers", {}))
+    return (
+        httpx.get(url, headers=headers, timeout=8 if url == GOV else 5, **options)
+        .raise_for_status()
+        .json()
+    )
 
 
 def number(v):
@@ -145,7 +154,8 @@ def cpcb(profile, key):
                     dict(
                         station=row["station"],
                         km=round(km, 1),
-                        value=number(row["pollutant_avg"]),
+                        # The live API uses the field ID, older exports use the name.
+                        value=number(row.get("avg_value", row.get("pollutant_avg"))),
                         time=recent(dt.isoformat()),
                     )
                 )

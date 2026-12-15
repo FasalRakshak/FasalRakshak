@@ -36,6 +36,7 @@ def simulated_weather(lat, lon, today):
 field.fetch = simulated_weather
 air.fetch = lambda profile: dict(
     model=dict(time=now().isoformat(), aqi=81, pm25=26, pm10=49),
+    cpcb=dict(station="CPCB example", value=92, km=1.8, time=now().isoformat()),
     openaq=dict(
         station="Example station",
         value=22.7,
@@ -347,6 +348,7 @@ with sync_playwright() as pw:
             click("Refresh now")
             see("24°C")
             expect(page.locator("input[name=temperature]")).to_have_value("29")
+            see("Reported PM2.5 average 92")
             page.locator(".airReadings").scroll_into_view_if_needed()
             shot("station")
             nav("Plan")

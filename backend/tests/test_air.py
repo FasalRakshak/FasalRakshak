@@ -30,13 +30,13 @@ def test_station_contracts(monkeypatch):
                 station="Gov",
                 **coordinates,
                 pollutant_id="PM2.5",
-                pollutant_avg="26",
+                avg_value="26",
                 last_update=now.strftime("%d-%m-%Y %H:%M:%S"),
             )
             return dict(
                 records=[
                     dict(station, latitude=0),
-                    dict(station, pollutant_avg="NA"),
+                    dict(station, avg_value="NA"),
                     station,
                 ]
             )
@@ -114,3 +114,20 @@ def test_station_secrets(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         station_keys.verify_and_save("OPENAQ", "bad")
     assert air.keys()["OPENAQ"] == "sample-token-one"
+
+
+def test_provider_json_request(monkeypatch):
+    def response(url, headers, timeout, **options):
+        assert headers["User-Agent"].startswith("FasalRakshak/")
+        assert headers["Accept"] == "application/json"
+        if url == air.OPENAQ:
+            assert headers["X-API-Key"] == "fixture"
+        else:
+            assert "X-API-Key" not in headers
+        return air.httpx.Response(
+            200, json={"ok": True}, request=air.httpx.Request("GET", url)
+        )
+
+    monkeypatch.setattr(air.httpx, "get", response)
+    assert air.get(air.OPENAQ, headers={"X-API-Key": "fixture"})["ok"]
+    assert air.get(air.GOV)["ok"]
