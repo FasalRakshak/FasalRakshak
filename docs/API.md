@@ -40,3 +40,5 @@ POST /cycles/{cid}/weather defaults to the original explicit request. automatic=
 ## Hosted access
 
 GET /api/access returns the workspace mode and, on Render, public Auth configuration. Personal clients send a Supabase access token as Authorization Bearer. POST /api/demo/login with a password returns a shared demo token. Use Authorization Demo with that token until POST /api/demo/logout or expiration. Other hosted API requests require authentication. Missing sessions return 401 and inaccessible farm records return 404. Administrator routes also require X-Admin.
+
+16 December 2026. GET /api/farms/{fid} includes yield_estimates keyed by cycle ID. Values contain kg_per_ha and years or null for insufficient history. An estimate matching the suggested t/ha rate records district_baseline in its saved data.

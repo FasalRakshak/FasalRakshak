@@ -20,7 +20,7 @@ from sqlalchemy import JSON, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import air, datasets, field
+from backend import air, datasets, field, yields
 from backend.accounts import Accounts, bind_actor, verify_policies
 from backend.database import LIVE_SCHEMA, check_postgres, database_url, open_engine
 
@@ -336,6 +336,19 @@ def start(fid: int, p: Selection, s: DB) -> CycleView:
 
 
 class Workspace(BaseModel):
+    @computed_field
+    @property
+    def yield_estimates(self) -> dict:
+        return {
+            cycle.id: yields.suggest(
+                self.profile.state,
+                self.profile.district,
+                cycle.plan["crop"],
+                cycle.plan["sowing"],
+            )
+            for cycle in self.cycles
+        }
+
     @computed_field
     @property
     def alerts(self) -> dict:
@@ -664,9 +677,23 @@ def calculate(f, p):
 @app.post("/api/cycles/{cid}/estimates")
 def estimates(cid: int, p: Estimate, s: DB) -> EntryView:
     c = get(s, Cycle, cid)
-    return record(
-        s, c.farm, "estimate", calculate(get(s, Farm, c.farm).profile, p), cid
+    profile = get(s, Farm, c.farm).profile
+    data = calculate(profile, p)
+    baseline = yields.suggest(
+        profile["state"], profile["district"], c.plan["crop"], c.plan["sowing"]
     )
+    if (
+        baseline
+        and p.yield_unit == "t/ha"
+        and p.yield_rate == round(baseline["kg_per_ha"] / 1000, 5)
+    ):
+        data["district_baseline"] = dict(
+            baseline,
+            state=profile["state"],
+            district=profile["district"],
+            crop=c.plan["crop"],
+        )
+    return record(s, c.farm, "estimate", data, cid)
 
 
 def admin(x_admin: str = Header(default="")):

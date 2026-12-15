@@ -749,6 +749,10 @@ function App({ account }: { account?: Account }) {
     "other",
   ];
   const estimate = latest("estimate");
+  const baseline = w?.yield_estimates?.[c?.id];
+  const rate = baseline
+    ? Number((baseline.kg_per_ha / 1000).toFixed(5))
+    : undefined;
   function outcome(a: Row) {
     return (
       <>
@@ -756,6 +760,14 @@ function App({ account }: { account?: Account }) {
           {a.area} {a.unit} × {a.inputs.yield_rate} {a.inputs.yield_unit} at{" "}
           {a.inputs.price} {a.inputs.price_unit} · Units converted before
           calculation.
+          {a.district_baseline && (
+            <>
+              {" "}
+              Yield matches the historical median for{" "}
+              {a.district_baseline.district} (
+              {a.district_baseline.years.join(", ")}).
+            </>
+          )}
         </p>
         <div className="numbers">
           {Object.entries({
@@ -788,10 +800,36 @@ function App({ account }: { account?: Account }) {
           <ChartNoAxesCombined />
           Harvest scenario · {f?.area} {f?.unit}
         </h2>
+        {baseline ? (
+          <div className="line">
+            <b>
+              {plan.crop} · {f.district}, {f.state}
+            </b>
+            <h3>
+              {baseline.kg_per_ha.toLocaleString("en-IN")} kg/ha · Historical
+              estimate
+            </h3>
+            <p>
+              Median of {baseline.years.length} district harvests (
+              {baseline.years.join(", ")}). Your field and current conditions
+              may differ.{" "}
+              {estimate
+                ? "Your saved values are shown below."
+                : "We filled in expected yield. You can edit it."}{" "}
+              <DatasetCredits />
+            </p>
+          </div>
+        ) : (
+          <p>
+            No matching yield history for this crop, district and sowing year.
+            Enter your expected yield below. The archive covers rice, maize,
+            chickpea and cotton through 2017.
+          </p>
+        )}
         <p>
-          Use the whole cultivated area from Farms. Enter a yield assumption and
-          costs in rupees, including zero where appropriate. This calculator
-          assumes the full harvest sells at one price. A quintal is 100 kg.
+          Enter your sale price and costs in rupees. The calculation uses the
+          full farm area and assumes the entire harvest sells at one price. A
+          quintal is 100 kg.
         </p>
         {form(
           [
@@ -817,8 +855,23 @@ function App({ account }: { account?: Account }) {
           ],
           "Calculate & save",
           (v) => save("estimates", v),
-          estimate?.inputs,
+          estimate?.inputs ?? { yield_rate: rate, yield_unit: "t/ha" },
           String(hist.length),
+          baseline && (
+            <button
+              type="button"
+              className="link"
+              onClick={(event) => {
+                const fields = event.currentTarget.form!.elements;
+                (fields.namedItem("yield_rate") as HTMLInputElement).value =
+                  String(rate);
+                (fields.namedItem("yield_unit") as HTMLSelectElement).value =
+                  "t/ha";
+              }}
+            >
+              Use historical yield ({rate} t/ha)
+            </button>
+          ),
         )}
       </article>
       {estimate && (
@@ -848,7 +901,7 @@ function App({ account }: { account?: Account }) {
         plan.sowing +
         " · " +
         schedule.stage,
-      "Ranking reflects a benchmark only. Local suitability and season unverified. Calendar indicative only. Check weather timestamps. Advisory options require local review. Estimates assume sale of all production and farmer-entered yield. Monetary amounts in INR, production in kg, ROI in %, break-even in INR/kg.",
+      "Ranking reflects a benchmark only. Local suitability and season unverified. Calendar indicative only. Check weather timestamps. Advisory options require local review. Estimates assume sale of all production and the displayed yield scenario. Monetary amounts in INR, production in kg, ROI in %, break-even in INR/kg.",
       JSON.stringify(
         {
           currentProfile: f,
@@ -981,7 +1034,9 @@ function App({ account }: { account?: Account }) {
             value: estimate ? money(estimate.net) : "No estimate",
             desc: estimate
               ? estimate.kg.toLocaleString("en-IN") + " kg · Farmer scenario"
-              : "Enter yield, price and costs",
+              : baseline
+                ? "Historical yield available"
+                : "Enter yield, price and costs",
             target: c ? 7 : 2,
           },
         ].map(({ label, icon: Icon, value, desc, target }, i) => (
@@ -1330,7 +1385,7 @@ function App({ account }: { account?: Account }) {
         <p>{m.labels.join(" · ")}</p>
         <p>
           Balanced benchmark only. No field validation, season or location
-          features. Yield data shows target leakage.
+          features. Yield estimates use district history only.
         </p>
       </article>
       <article>

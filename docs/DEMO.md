@@ -10,7 +10,7 @@ Start with .\start.bat and check http://127.0.0.1:8000/api/health. Keep the cons
 | 1–2 | Plan → enter 21 °C, 82% humidity and 203 mm representative rainfall. Rank crops. Rice leads with 93.5% model support, jute follows with 6.5%. Select rice and start a new cycle today. |
 | 2–3 | Manage shows the IR64 reference. Mark sowing complete. Monitor → enter 26 °C, humidity 89%, past-day rain 65 mm and optionally wind 5 km/h. Save weather. Add a Normal observation with note “Visited field”. |
 | 3–4 | Predict → explain the 64.5 mm threshold. Act → read the drainage review option. Mention the farmer decides and that paddy water may be intentional. |
-| 4–5 | Assess → 3 t/ha and ₹20/kg. Enter seed 5000, fertilizer 10000, labour 20000, irrigation 5000, transport 5000, other 5000. Calculate. Expect 6000 kg, ₹1,20,000 revenue, ₹70,000 net, 140% ROI and ₹8.33/kg break-even. Reports → Download summary. Reload Overview. |
+| 4–5 | Assess → show the Pune rice median of 1.9652 t/ha for 2013–2017. Override it with 3 t/ha and enter ₹20/kg. Enter seed 5000, fertilizer 10000, labour 20000, irrigation 5000, transport 5000, other 5000. Calculate. Expect 6000 kg, ₹1,20,000 revenue, ₹70,000 net, 140% ROI and ₹8.33/kg break-even. Reports → Download summary. Reload Overview. |
 
 ## Ten minutes
 

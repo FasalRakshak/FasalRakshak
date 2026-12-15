@@ -26,3 +26,5 @@
 16 December 2026. Added Render sign-up, sign-in, sign-out and ownership policies. The original password opens only the shared demo.
 
 16 December 2026. Included four approved Kaggle CSVs with attribution, SHA-256 checks and district suggestions on Render. Other local data stays excluded.
+
+16 December 2026. Added historical yield suggestions and manual overrides to Assess. No model retraining or database migration is required.

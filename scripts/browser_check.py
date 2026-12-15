@@ -193,6 +193,8 @@ with sync_playwright() as pw:
             nav("Act")
             see("drainage outlets")
             nav("Assess")
+            expect(page.locator("input[name=yield_rate]")).to_have_value("1.9652")
+            see("Historical estimate")
             for k, v in dict(
                 yield_rate=3,
                 price=20,

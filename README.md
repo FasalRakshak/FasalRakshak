@@ -33,7 +33,7 @@ Select **Use example inputs** and **Save farm**. In Plan, enter 21 °C, 82% humi
 | Monitor | Check weather and air quality or save manual field readings. |
 | Predict | Review rainfall and standing-water alerts. |
 | Act | Inspect the reasons for alerts and possible responses. |
-| Assess | Enter yield, prices and costs to estimate returns. |
+| Assess | Review the editable historical yield for supported districts and crops, then enter prices and costs. See [coverage and validation](docs/DATASETS.md). |
 
 See the [college demonstration](docs/DEMO.md) and [viva guide](docs/VIVA.md). Only crop ranking uses machine learning. The rice calendar is indicative, weather alerts use reference rules, and harvest estimates depend on the values you enter. Seek local expert guidance before agricultural use.
 

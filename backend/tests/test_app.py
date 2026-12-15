@@ -135,7 +135,12 @@ def test_finance():
     def post(**kw):
         return c.post(f"/api/cycles/{j}/estimates", json=dict(budget, **kw))
 
+    estimate = c.get(url).json()["yield_estimates"][str(j)]
+    assert estimate == dict(kg_per_ha=1965.2, years=list(range(2013, 2018)))
+    auto = post(yield_rate=1.9652).json()["data"]
+    assert auto["kg"] == 3930.4 and auto["district_baseline"]["district"] == "Pune"
     a = post().json()["data"]
+    assert "district_baseline" not in a
     assert (a["kg"], a["cost"], a["revenue"], a["net"], a["roi"]) == (
         6000,
         50000,
@@ -424,3 +429,14 @@ def test_district_suggestions():
         == "Bangalore Urban"
     )
     assert field._district("Karnataka", "", "Pune") == ""
+
+
+def test_yield_coverage():
+    from backend.yields import suggest
+
+    for crop in ("rice", "maize", "chickpea"):
+        assert max(suggest("Maharashtra", "Pune", crop, "2010-01-01")["years"]) < 2010
+    assert suggest("Maharashtra", "Nagpur", "cotton", "2026-01-01")
+    assert suggest("Maharashtra", "Pune", "banana", "2026-01-01") is None
+    assert suggest("Gujarat", "Pune", "rice", "2026-01-01") is None
+    assert suggest("Maharashtra", "Pune", "rice", "1967-01-01") is None
