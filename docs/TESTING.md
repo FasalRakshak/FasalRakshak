@@ -29,3 +29,7 @@ Additional checks cover expense pinning, keyboard rainfall selection, closing th
 ## Liquid Glass review, 15 December 2026
 
 The final run_tests.bat run passed 11 backend tests, TypeScript checking, Vite production build and both Chrome workflows. Captured and inspected the ten screens at 1440 and 390 px with example data. Verified the overview at 320, 680, 768, 901, 1024 and 1280 px as well. Checked scrolled pages, menus, alert and admin dialogs, keyboard chart selection, reduced motion, offline use and export. The first refinement introduced a 680 px overflow from the heading shadow. The final regression passed after constraining the shadow. These are Chrome viewport tests, not hardware or frame-rate measurements. External services and physical mobile devices were not tested in this UI pass.
+
+## Sunset farm glass review, 15 December 2026
+
+The production build and 11 backend tests passed. The isolated Chrome walkthrough covered all ten pages at 1440 and 390 px. It verifies decoding of the sunset image, the computed 25 px backdrop blur on the header, weather card, metric and article, and navigation from saved weather to Monitor. The overview was also checked at 320, 680, 768, 901, 1024 and 1280 px. Screenshot review led to softer heading shadows, more legible header controls and a portrait crop that shows the tree trunk. Mobile checks use simulated viewports. Physical devices and live forecasts were outside this UI test.

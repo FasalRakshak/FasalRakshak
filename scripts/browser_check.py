@@ -157,6 +157,18 @@ with sync_playwright() as pw:
             assert "70000" in d.value.path().read_text(encoding="utf8")
             page.reload()
         see("70,000")
+        # Check the compiled image and the frost on each visible dashboard layer.
+        assert page.evaluate("""async () => {
+            const url = getComputedStyle(document.body, '::before').backgroundImage;
+            const image = new Image();
+            image.src = url.slice(5, -2);
+            await image.decode();
+            return image.src.includes('sunset-farm') && image.naturalWidth > 0;
+        }""")
+        for selector in ("header", ".metrics .weather", ".metric", "article"):
+            assert "blur(25px)" in page.locator(selector).first.evaluate(
+                "e => getComputedStyle(e).backdropFilter"
+            )
         shot("overview")
         page.emulate_media(reduced_motion="reduce")
         check()
@@ -171,6 +183,9 @@ with sync_playwright() as pw:
                 check()
                 page.screenshot(path=f"reference/width{size}.png")
             page.set_viewport_size(dict(width=width, height=930))
+        page.locator(".metrics .weather").click()
+        see("Latest saved weather")
+        nav("Overview")
         click("View alerts")
         expect(page.get_by_role("dialog")).to_be_visible()
         shot("alerts")

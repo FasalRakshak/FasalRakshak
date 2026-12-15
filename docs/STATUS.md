@@ -21,3 +21,5 @@ Team distribution added after handover. Use FIRST_RUN.bat for the built Windows 
 Launcher update verified against the running server. Repeated starts reuse the existing app. An unrelated busy port triggers fallback. All 11 backend tests passed.
 15 Dec 2026. UI refresh complete after c1d4155. See DESIGN_SYSTEM.md. All ten screens verified on Chrome at desktop and mobile widths, 11 backend tests and the production build passed. Run .\run_tests.bat to repeat. Refresh any previously open tab to load the new assets.
 15 December 2026. Liquid Glass redesign verified on all pages at desktop and mobile Chrome widths. Previous checkpoint 0022ba7. See DESIGN_SYSTEM.md and TESTING.md. Refresh an existing tab to load the new assets. No backend, model, API or database changes.
+
+15 December 2026. Sunset farm refresh completed after checkpoint 3dbc904. Shared 25 px backdrop blur, pill actions and responsive weather metrics are documented in DESIGN_SYSTEM.md. The build, 11 backend tests and both Chrome workflows passed. Start the app with start.bat or reload an open tab. Use the printed local URL when multiple copies are running.

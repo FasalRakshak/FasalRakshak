@@ -867,9 +867,9 @@ function App() {
       <div className="identity">
         <small>
           <Leaf size={15} />
-          {f ? f.season + " season" : "Your farm workspace"}
+          {f ? f.season + " season" : "Welcome to"}
         </small>
-        <h1>{f ? f.name : "Welcome to FasalRakshak"}</h1>
+        <h1>{f ? f.name : "FasalRakshak"}</h1>
         <p>
           {f ? (
             <>
@@ -890,7 +890,6 @@ function App() {
           </button>
         )}
       </div>
-      {wx && <Weather data={wx} onOpen={() => go(4)} />}
     </section>
   );
   const completed = tasks.length - pending.length;
@@ -898,6 +897,7 @@ function App() {
     <>
       {hero}
       <div className="metrics">
+        {wx && <Weather data={wx} onOpen={() => go(4)} />}
         {[
           {
             label: "Selected crop",

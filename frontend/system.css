@@ -6,38 +6,39 @@
   font-weight: 535;
   color-scheme: dark;
   color: var(--ink);
-  --ink: #fcfffd;
-  --muted: #e0eee8;
-  --green: #abffda;
-  --line: rgb(236 255 249 / 19%);
-  --glass: rgb(4 37 35 / 24%);
-  --rim: 1px solid rgb(234 255 250 / 32%);
-  --blur: blur(26px) saturate(160%) brightness(0.67);
+  --ink: #fff;
+  --muted: #eff4ff;
+  --green: #c1ffe1;
+  --line: rgb(244 250 255 / 23%);
+  --glass: rgb(19 29 52 / 30%);
+  --rim: 1px solid rgb(248 251 255 / 32%);
+  --frost: blur(25px) saturate(125%);
+  --blur: var(--frost) brightness(0.66);
   --shine:
-    radial-gradient(ellipse at 96% 104%, #8dffe320, transparent 45%),
-    linear-gradient(
-      123deg,
-      #f1fffb35,
-      #e8fff90c 22%,
-      transparent 41%,
-      #eafffc0b 56%,
-      transparent 58%,
-      #dcfffc0d 88%,
-      #edfffd1c
-    );
+    radial-gradient(ellipse at 98% 105%, #ffedda18, transparent 52%),
+    linear-gradient(132deg, #ffffff27, #edf5ff0d 28%, transparent 49%, #eacfff0b 86%, #ffffff20);
   --edge:
-    inset 0 1px 1px #ffffff73, inset 1px 0 1px #e2fff720,
-    inset 0 -1.5px 2px #bdfff528, inset 0 -5px 11px #c5fff30b;
-  --shadow: var(--edge), 0 2px 4px #001d1c24, 0 14px 32px -10px #00171261;
-  --raised: var(--edge), 0 3px 9px #021b1a40, 0 18px 48px -12px #000e0c87;
+    inset 0 1px 1px #ffffff70, inset 1px 0 2px #ecf5ff24,
+    inset 0 -1px 1px #ebefff45, inset 0 -5px 12px #e7edff0b;
+  --shadow: var(--edge), 0 2px 5px #11122b1f, 0 14px 35px -13px #0a0b2270;
+  --raised: var(--edge), 0 4px 8px #10152d21, 0 22px 52px -16px #11132c87;
   --control:
-    linear-gradient(115deg, #ffffff21, #d4fff80b 58%, #f0fffb14), #071e2629;
+    linear-gradient(125deg, #ffffff21, #f2f6ff0d 62%, #ffedde19), #0d162938;
   --stroke:
-    inset 0 1px 0.75px #ffffff4d, inset 0 -1px 1px #81dbc329,
-    0 3px 10px #061d191c;
-  --jade:
-    linear-gradient(124deg, #ffffff40, transparent 43%, #67ffca24),
-    linear-gradient(158deg, #13b183d9, #036c58e6);
+    inset 0 1px 1px #ffffff5c, inset 0 -1px 1px #e1ebff36,
+    0 3px 10px #15182921;
+  /* The pill lens is translucent at its centre, with light gathered at both ends. */
+  --lens:
+    radial-gradient(ellipse at 18% 0%, #fff7, transparent 42%),
+    radial-gradient(ellipse at 87% 110%, #ffffff45, transparent 48%),
+    linear-gradient(155deg, #ffffff25, transparent 51%, #ffffff21);
+  --bevel:
+    inset 0 1px 1px #ffffffcf, inset 1.5px 0 2px #ffffff54,
+    inset -1.5px 0 2px #ffffff47, inset 0 -2px 3px #efffff63,
+    inset 0 -5px 9px #ffffff15, 0 2px 3px #0d153124, 0 6px 14px -5px #0d13264f;
+  --jade: var(--lens), linear-gradient(145deg, #cbffe4d9, #70efcdbe);
+  --clear: var(--lens), rgb(16 25 50 / 24%);
+  --deep: #09382f;
   --radius: 26px;
   --gap: 20px;
   --side: 237px;
@@ -53,7 +54,7 @@ body {
   isolation: isolate;
   min-height: 100vh;
   margin: 0;
-  background: #10332b;
+  background: #243551;
   overflow-wrap: anywhere;
 }
 body::before,
@@ -65,21 +66,15 @@ body::after {
   z-index: -2;
 }
 body::before {
-  background: url(./valley.jpg) 50% 12% / cover no-repeat;
+  /* Raise the horizon above the cards and anchor the sunset in portrait crops. */
+  top: -18vh;
+  background: url(./sunset-farm.png) 75% 65% / cover no-repeat;
 }
 body::after {
   z-index: -1;
   background:
-    radial-gradient(ellipse at 65% 15%, #ffcb7120, transparent 33%),
-    radial-gradient(ellipse at 92% 65%, #00868229, transparent 57%),
-    linear-gradient(90deg, #002c2a47, #022a2461 29%, transparent 58%),
-    linear-gradient(
-      180deg,
-      #08394119,
-      transparent 33%,
-      #00352c32 68%,
-      #001f2069
-    );
+    linear-gradient(92deg, #111c3c54, #1019364f 26%, transparent 65%),
+    linear-gradient(0deg, #0a1b263d, transparent 47%);
 }
 button,
 input,
@@ -111,31 +106,27 @@ small,
 }
 button {
   justify-content: center;
-  border: 1px solid #d5fff960;
+  border: 1px solid #ffffff78;
   background: var(--jade);
-  color: white;
-  font-weight: 740;
+  color: var(--deep);
+  font-weight: 760;
   min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 22px;
-  box-shadow: var(--stroke);
-  text-shadow: 0 1px 3px #06362978;
+  padding: 10px 19px;
+  border-radius: 999px;
+  box-shadow: var(--bevel);
   transition:
     box-shadow var(--speed),
     background var(--speed),
     transform var(--speed),
     color var(--speed);
 }
-button:hover:not(:disabled) {
-  background: var(--jade);
-  border-color: #e8fffabd;
-  transform: translateY(-1px);
-  box-shadow:
-    var(--stroke),
-    0 7px 18px #002b2655;
+button:where(:not(.scrim)):hover:not(:disabled) {
+  border-color: #ffffffbf;
+  transform: translateY(-2px);
+  box-shadow: var(--bevel), 0 8px 20px #0a1c333d;
 }
-button:active:not(:disabled) {
-  transform: scale(0.983);
+button:where(:not(.scrim)):active:not(:disabled) {
+  transform: scale(0.966);
 }
 button:disabled {
   cursor: wait;
@@ -205,7 +196,7 @@ article,
 aside,
 header,
 dialog,
-.hero .weather {
+.metrics .weather {
   position: relative;
   border: var(--rim);
   background: var(--shine), var(--glass);
@@ -215,12 +206,12 @@ dialog,
   backdrop-filter: var(--blur);
   min-width: 0;
 }
-:is(.glass, article, aside, header, dialog, .hero .weather)::after {
+:is(.glass, article, aside, header, dialog, .metrics .weather)::after {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1px;
   pointer-events: none;
   background: linear-gradient(
     128deg,
@@ -262,14 +253,11 @@ article {
 }
 .soft,
 .icon,
-.link {
-  background: var(--control);
+.mobile {
+  background: var(--clear);
+  border-color: #ffffff59;
   color: var(--ink);
-  box-shadow: none;
-}
-.soft {
-  border-color: var(--line);
-  box-shadow: var(--stroke);
+  text-shadow: 0 1px 4px #1923398c;
 }
 .link {
   display: inline-flex;
@@ -279,20 +267,25 @@ article {
   background: none;
   border-color: transparent;
   color: var(--green);
+  box-shadow: none;
 }
 .content > .link {
   align-self: flex-start;
   background: var(--jade);
-  color: white;
-  box-shadow: var(--stroke);
+  color: var(--deep);
+  box-shadow: var(--bevel);
   padding: 11px 17px;
 }
-.link:hover:not(:disabled),
-.soft:hover:not(:disabled),
-.icon:hover:not(:disabled) {
-  background: #eafff51c;
-  color: white;
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.link:not(.content > .link):hover:not(:disabled) {
+  border-color: transparent;
   box-shadow: none;
+}
+:is(.soft, .icon, .mobile):hover:not(:disabled) {
+  background-color: #0f1b344f;
 }
 .icon,
 .tile {
@@ -304,9 +297,7 @@ article {
   border-radius: 14px;
 }
 .icon {
-  background: var(--control);
-  box-shadow: var(--stroke);
-  border: 1px solid var(--line);
+  border-radius: 50%;
 }
 .tile {
   color: var(--green);
@@ -315,14 +306,15 @@ article {
   box-shadow: var(--stroke);
 }
 .danger {
-  background: linear-gradient(150deg, #ce624cde, #8c3328eb);
+  background: var(--lens), #982b39bd;
+  color: white;
 }
 dialog {
   padding: 0;
   width: min(440px, 92vw);
   color: var(--ink);
-  --glass: #062f2b80;
-  --blur: blur(36px) saturate(160%) brightness(0.55);
+  --glass: rgb(19 29 52 / 52%);
+  --blur: var(--frost) brightness(0.58);
   box-shadow:
     var(--edge),
     0 28px 80px #00191280;
@@ -335,7 +327,10 @@ dialog section {
 }
 dialog::backdrop,
 .scrim {
-  background: #052b286b;
+  border: 0;
+  box-shadow: none;
+  background: #0b11294d;
+  -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 body:has(dialog[open]),
@@ -380,7 +375,7 @@ select:hover {
 }
 input:focus,
 select:focus {
-  background-color: #04241e85;
+  background-color: #121b3996;
   border-color: #86f4c5;
 }
 select {
@@ -396,7 +391,7 @@ select {
 }
 select:hover,
 select:focus {
-  background-color: #04241e85;
+  background-color: #121b3996;
 }
 @supports (appearance: base-select) {
   select,
@@ -419,9 +414,10 @@ select:focus {
   select::picker(select) {
     margin-block: 6px;
     padding: 6px;
-    background: var(--shine), #062d28df;
+    background: var(--shine), #1a2545ca;
     border: var(--rim);
     border-radius: 16px;
+    -webkit-backdrop-filter: var(--blur);
     backdrop-filter: var(--blur);
     box-shadow: 0 12px 36px #163e3626;
     max-height: min(48vh, 350px);
@@ -514,7 +510,7 @@ progress {
 
 /* Static bevels and a small local reflection on interactive surfaces. */
 @media (hover: hover) {
-  :is(.metric, .hero .weather)::before {
+  :is(.metric, .metrics .weather)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -526,7 +522,7 @@ progress {
     opacity: 0;
     transition: opacity 0.24s ease-out;
   }
-  :is(.metric, .hero .weather):hover::before {
+  :is(.metric, .metrics .weather):hover::before {
     opacity: 1;
   }
 }
