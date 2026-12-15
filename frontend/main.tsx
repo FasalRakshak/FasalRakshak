@@ -1154,7 +1154,12 @@ function App() {
           use 440 stratified test rows. Precision, recall and F1 are macro
           averages.
         </p>
-        <div className="scroll">
+        <div
+          className="scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Model evaluation"
+        >
           <table>
             <thead>
               <tr>
@@ -1196,7 +1201,12 @@ function App() {
         ))}
         <details>
           <summary>Confusion matrix · Actual rows × predicted columns</summary>
-          <div className="scroll">
+          <div
+            className="scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Confusion matrix"
+          >
             <table>
               <thead>
                 <tr>

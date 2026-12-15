@@ -11,7 +11,7 @@ The workspace uses the same navigation and API contracts on desktop and mobile. 
 
 ## Interaction and accessibility
 
-Use native controls with visible labels. Keep icon-only button names explicit. Dialogs use the browser modal focus boundary and support Escape. The mobile menu makes the main content inert. At 900 px and below navigation collapses. At 680 px and below the selectors move to a second row. Native select popups are used when customizable select styling is unsupported or space is limited.
+Use native controls with visible labels. Keep icon-only button names explicit. Dialogs use the browser modal focus boundary and support Escape. The mobile menu makes the main content inert. Navigation labels stay on one line. Only supporting captions can wrap at word boundaries. At 900 px and below navigation collapses. At 680 px and below the selectors move to a second row. Native select popups are used when customizable select styling is unsupported or space is limited.
 
 Hover or focus an expense category to inspect its amount and share. Click or tap to pin the category and repeat to clear. The legend supplies text equivalents. The rainfall chart accepts pointer movement, touch dragging and arrow keys. Absent annual totals show as missing. Cards use bright text over a locally dimmed backdrop. The open farm title and page headings use a localized shadow to maintain legibility over the sunlit landscape. Reduced motion disables transitions and entrance animation. Increased contrast or reduced transparency requests use opaque dark panels where supported.
 
@@ -26,3 +26,7 @@ The fixed background uses the original sunset farm PNG. The desktop crop raises 
 - `--lens` and `--bevel` provide highlights on pill buttons and circular controls. Use `--jade` for primary actions and active navigation, `--clear` for secondary actions and `--control` for inset fields. Inner controls share the parent backdrop. These are CSS approximations of polished glass.
 - Saved weather opens Monitor from the first position in the overview metrics. With weather present, the layout uses four columns above 1250 px, two at intermediate widths and one at 680 px or below. Without a saved reading there are three metrics.
 - Reduced motion disables animated transitions. Reduced transparency and higher contrast requests use opaque panels. Browsers without backdrop blur use a near-opaque fallback. No external image service, live filtering loop or device-specific library is required.
+
+## Scrolling
+
+The shared stylesheet hides scrollbar tracks while preserving native scrolling. The sidebar rim sits inside its viewport to avoid a horizontal overflow. Short screens use tighter spacing and retain vertical scrolling. Both administrative tables accept keyboard focus for arrow-key scrolling. Native system popups may have platform-specific controls.

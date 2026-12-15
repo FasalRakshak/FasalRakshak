@@ -41,13 +41,18 @@
   --deep: #09382f;
   --radius: 26px;
   --gap: 20px;
-  --side: 237px;
+  --side: 246px;
   --speed: 180ms;
   --pad: clamp(19px, 2vw, 30px);
   font-variant-numeric: tabular-nums;
 }
 * {
   box-sizing: border-box;
+  /* Hide only the tracks. Long pages, menus and tables still scroll. */
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
 }
 body {
   position: relative;
@@ -209,7 +214,7 @@ dialog,
 :is(.glass, article, aside, header, dialog, .metrics .weather)::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: var(--rim-offset, -1px);
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
@@ -420,6 +425,7 @@ select:focus {
     -webkit-backdrop-filter: var(--blur);
     backdrop-filter: var(--blur);
     box-shadow: 0 12px 36px #163e3626;
+    scrollbar-width: none;
     max-height: min(48vh, 350px);
     max-width: 92vw;
     color: var(--ink);

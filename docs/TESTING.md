@@ -33,3 +33,7 @@ The final run_tests.bat run passed 11 backend tests, TypeScript checking, Vite p
 ## Sunset farm glass review, 15 December 2026
 
 The production build and 11 backend tests passed. The isolated Chrome walkthrough covered all ten pages at 1440 and 390 px. It verifies decoding of the sunset image, the computed 25 px backdrop blur on the header, weather card, metric and article, and navigation from saved weather to Monitor. The overview was also checked at 320, 680, 768, 901, 1024 and 1280 px. Screenshot review led to softer heading shadows, more legible header controls and a portrait crop that shows the tree trunk. Mobile checks use simulated viewports. Physical devices and live forecasts were outside this UI test.
+
+## Navigation and scroll review, 15 December 2026
+
+Chrome tests now allow native scrollbar rendering so the app must hide tracks itself. The run passed all 11 backend tests, the production build and desktop and mobile workflows. Checks cover single-line labels, sidebar overflow, hidden tracks, wheel scrolling at 1280 by 560 and arrow-key scrolling in the confusion matrix. Inspected desktop screenshots at 1440 and 1061 px and the open menu at 390 px.

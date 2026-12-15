@@ -26,7 +26,10 @@ threading.Thread(target=lambda: server.run(sockets=[sock]), daemon=True).start()
 while not server.started:
     time.sleep(0.1)
 with sync_playwright() as pw:
-    b = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL", "chrome"))
+    b = pw.chromium.launch(
+        channel=os.getenv("BROWSER_CHANNEL", "chrome"),
+        ignore_default_args=["--hide-scrollbars"],
+    )
     for width in (1440, 390):
         page = b.new_page(viewport=dict(width=width, height=930))
         errors = []
@@ -48,8 +51,20 @@ with sync_playwright() as pw:
                 page.locator("header").inner_text()
             )
             assert page.locator("header").bounding_box()["height"] < 165
+            assert page.evaluate("""() => [...document.querySelectorAll(
+                'html, body, aside, dialog, .scroll'
+            )].every(el => getComputedStyle(el).scrollbarWidth === 'none')""")
             if page.locator(".brand").is_visible():
                 assert page.locator(".brand").bounding_box()["height"] < 55
+                assert page.locator("aside").evaluate("""nav => {
+                    if (nav.scrollWidth > nav.clientWidth) return false;
+                    return [...nav.querySelectorAll("button:not(.mobile)")].every(b => {
+                        const label = [...b.childNodes].find(n => n.nodeType === 3);
+                        const r = document.createRange();
+                        r.selectNodeContents(label);
+                        return r.getClientRects().length === 1 && b.scrollWidth <= b.clientWidth;
+                    });
+                }"""), page.viewport_size
             assert not errors, errors
 
         def shot(label):
@@ -178,10 +193,17 @@ with sync_playwright() as pw:
         )
         page.emulate_media(reduced_motion="no-preference")
         if width == 1440:
-            for size in (320, 680, 768, 901, 1024, 1280):
+            for size in (320, 680, 768, 901, 1024, 1061, 1250, 1251, 1280):
                 page.set_viewport_size(dict(width=size, height=900))
                 check()
                 page.screenshot(path=f"reference/width{size}.png")
+            page.set_viewport_size(dict(width=1280, height=560))
+            check()
+            nav_panel = page.locator("aside")
+            nav_panel.hover()
+            page.mouse.wheel(0, 550)
+            page.wait_for_function("document.querySelector('aside').scrollTop > 0")
+            nav_panel.evaluate("nav => nav.scrollTop = 0")
             page.set_viewport_size(dict(width=width, height=930))
         page.locator(".metrics .weather").click()
         see("Latest saved weather")
@@ -224,6 +246,9 @@ with sync_playwright() as pw:
         see("Model evaluation")
         page.locator("summary").filter(has_text="Confusion matrix").click()
         shot("admin")
+        matrix = page.get_by_role("region", name="Confusion matrix")
+        matrix.press("ArrowRight")
+        page.wait_for_function("document.querySelector('details .scroll').scrollLeft > 0")
         if width == 1440:
             fill("name", "UI test reference")
             fill("note", "Temporary test record")

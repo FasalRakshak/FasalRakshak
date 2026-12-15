@@ -11,9 +11,10 @@ aside {
   padding: 21px 14px 14px;
   display: flex;
   flex-direction: column;
-  overflow: auto;
+  overflow-y: auto;
   z-index: 6;
-  scrollbar-width: thin;
+  /* Keep the decorative glass edge inside the scrollable viewport. */
+  --rim-offset: 0px;
   --glass: rgb(23 32 57 / 28%);
   --blur: var(--frost) brightness(0.65);
   box-shadow: var(--raised);
@@ -45,6 +46,8 @@ aside small {
   letter-spacing: 1.55px;
 }
 aside button {
+  white-space: nowrap;
+  overflow-wrap: normal;
   width: 100%;
   justify-content: flex-start;
   box-shadow: none;
@@ -68,6 +71,8 @@ aside button.active:hover:not(:disabled) {
   box-shadow: var(--bevel);
 }
 aside button span {
+  white-space: normal;
+  text-align: right;
   font-size: 10.5px;
   margin-left: auto;
   font-weight: 560;
@@ -807,7 +812,7 @@ tr:hover td {
 }
 @media (max-width: 1250px) {
   :root {
-    --side: 210px;
+    --side: 228px;
     --gap: 16px;
   }
   aside {
@@ -1124,7 +1129,7 @@ fieldset .fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-height: 760px) {
+@media (max-height: 810px) {
   aside {
     padding-top: 14px;
   }
