@@ -27,3 +27,5 @@ Launcher update verified against the running server. Repeated starts reuse the e
 15 December 2026. Supabase integration verified after checkpoint 4fc1656. Use start.bat and check for PostgreSQL workspace. START_OFFLINE.bat opens the independent SQLite copy. See SUPABASE.md. No synchronization or public deployment.
 
 15 December 2026. [Location and automatic conditions](CONDITIONS.md) are available after checkpoint 58e9a0c. Existing farm settings remain off until saved with consent. Open-Meteo, OpenAQ and the direct data.gov.in CPCB feed returned live readings for the sample site. Each Windows installation needs its own private station keys. All 20 tests, build and compiled Chrome runs passed. Launch start.bat and use the printed address.
+
+15 December 2026. GitHub preparation follows 76676a0. For a clone, follow README.md and obtain the four CSVs privately. Source setup rebuilds the UI and trains the model. The checked-in .env.example documents optional process variables. Keep credentials and team archives on the local computer.

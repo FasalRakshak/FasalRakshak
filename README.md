@@ -1,17 +1,53 @@
 # FasalRakshak
 
-A local, single-user agricultural decision-support application for a B.Tech minor project. Create a farm, compare crops, open a cycle, record field conditions, review rain alerts and estimate returns.
+FasalRakshak is a B.Tech minor project for planning and reviewing a crop cycle. A React and TypeScript interface connects to a local FastAPI server. The app uses SQLite by default and supports a shared PostgreSQL workspace through Supabase.
 
-**On this PC** double-click start.bat, leave the console open and use the URL it prints. Check the database label in the sidebar. See [Supabase and offline mode](docs/SUPABASE.md). Stop with Ctrl+C. For a fresh installation read [Setup](docs/SETUP.md) first. Raw files, the private administrator key, learned model and local records stay outside Git.
+## Run from a GitHub clone
 
-- [Five and ten minute demonstrations](docs/DEMO.md)
-- [Model evidence](docs/ML_MODELS.md) and [dataset audit](docs/DATASETS.md)
-- [Requirements and verification](docs/REQUIREMENTS_TRACEABILITY.md)
-- [Viva guide](docs/VIVA.md) and [current status](docs/STATUS.md)
+Use Windows x64 with Python 3.11 and the Python launcher, Node.js 24 and pnpm 11. Run commands in PowerShell from the repository root. The first setup needs internet access.
 
-Only crop ranking uses ML. The rice calendar is indicative. Weather flags use reference rules. Yield and price are scenario inputs. Local expert review is needed before agricultural use. Do not expose the server publicly.
+1. Get the four original CSVs from the project team. The [dataset guide](docs/DATASETS.md) lists their exact filenames. Create the input folder and put the files inside it.
 
-See [the interface guide](docs/DESIGN_SYSTEM.md) for navigation, responsive layouts, charts and accessibility controls.
-The Liquid Glass edition uses a locally bundled agricultural landscape. Refresh any previously open browser tab after rebuilding.
+   ~~~powershell
+   New-Item -ItemType Directory -Force -Path .\data\raw
+   ~~~
 
-In **Farms**, choose **Use my location** at the farm or enter coordinates. Select **Automatically update weather and air quality** and **Save farm**. Monitor has **Refresh now** and **Enter manually**. See [Location, weather and optional station keys](docs/CONDITIONS.md).
+2. Install dependencies, build the interface and train the local crop model.
+
+   ~~~powershell
+   .\setup.bat
+   ~~~
+
+3. Start the application. Use the URL printed in the console, usually [http://127.0.0.1:8000](http://127.0.0.1:8000). Keep the console open and press Ctrl+C to stop.
+
+   ~~~powershell
+   .\start.bat
+   ~~~
+
+For subsequent launches, use **start.bat**. For a prepared Windows team ZIP, follow [READ ME FIRST.txt](READ%20ME%20FIRST.txt) and use **FIRST_RUN.bat**. The ZIP includes the trained model, input data and compiled interface.
+
+## Try the six stages
+
+Select **Use example inputs** and **Save farm**. In Plan, enter 21 °C, 82% humidity and 203 mm representative rainfall. Choose rice to see the reference calendar.
+
+| Stage | What you can do |
+| --- | --- |
+| Plan | Rank crops with the trained classifier and choose a sowing date. |
+| Manage | Review activities and mark tasks complete. |
+| Monitor | Check weather and air quality or save manual field readings. |
+| Predict | Review rainfall and standing-water alerts. |
+| Act | Inspect the reasons for alerts and possible responses. |
+| Assess | Enter yield, prices and costs to estimate returns. |
+
+See the [college demonstration](docs/DEMO.md) and [viva guide](docs/VIVA.md). Only crop ranking uses machine learning. The rice calendar is indicative, weather alerts use reference rules, and harvest estimates depend on the values you enter. Seek local expert guidance before agricultural use.
+
+## Configuration and privacy
+
+- A new installation starts with an empty local workspace. [Supabase setup](docs/SUPABASE.md) is optional. Keep the app on a trusted PC. It has no separate farmer accounts.
+- To get automatic conditions, open **Farms**, confirm the location, opt into updates and save. Open-Meteo works without a station key. See [location and station setup](docs/CONDITIONS.md) for OpenAQ and data.gov.in.
+- [.env.example](.env.example) lists optional process variables. The application does not load dotenv files. Use the Windows connection tools for private credentials.
+- Git excludes raw CSVs, local records, keys, training artifacts, dependencies and builds. Share only authorized data and keep your working folder private. Review staged changes before publishing.
+
+## Development
+
+Run **run_tests.bat** after setup for backend tests, the production build and Chrome checks at desktop and mobile widths. The tests use a temporary SQLite workspace. See [setup and troubleshooting](docs/SETUP.md), [API](docs/API.md), [architecture](docs/ARCHITECTURE.md), [interface guide](docs/DESIGN_SYSTEM.md), [model evidence](docs/ML_MODELS.md) and [test results](docs/TESTING.md).

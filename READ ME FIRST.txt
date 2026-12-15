@@ -1,5 +1,7 @@
 FasalRakshak | Windows 64-bit | Private college team copy
 
+For a GitHub clone, follow README.md and run setup.bat. The steps below are for the prepared team ZIP.
+
 1. Install Python 3.11 (64-bit) with the Python launcher and pip.
    If already installed, "py -3.11 --version" should show Python 3.11.x.
 2. Extract the entire ZIP to a short writable location, for example C:\Projects.

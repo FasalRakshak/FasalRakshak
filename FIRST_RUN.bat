@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if not exist "frontend\dist\index.html" goto source
+if not exist "ml\models\crop.joblib" goto source
 if exist ".venv\Scripts\python.exe" goto install
 echo Creating a local Python 3.11 environment...
 py -3.11 -m venv .venv
@@ -13,6 +15,11 @@ echo Installing required packages. Keep this window open.
 .venv\Scripts\python.exe -c "from backend.main import model; model(); print('Model loaded. Starting FasalRakshak...')" || goto failed
 call start.bat
 exit /b
+:source
+echo This folder needs a source build. See README.md for the required CSV files.
+echo Run setup.bat from PowerShell, then start.bat.
+pause
+exit /b 1
 :missing
 echo Install Python 3.11 64-bit with the Python launcher, then try again.
 pause
