@@ -14,19 +14,16 @@ import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
-from sqlalchemy import JSON, ForeignKey, create_engine, event, select
+from sqlalchemy import JSON, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import field
+from backend.database import check_postgres, database_url, open_engine
 
 Path("data").mkdir(exist_ok=True)
-engine = create_engine(os.getenv("FASAL_DB", "sqlite:///data/farms.db"))
-if engine.name == "sqlite":
-
-    @event.listens_for(engine, "connect")
-    def protect(conn, _):
-        conn.execute("PRAGMA foreign_keys=ON")
+engine = open_engine(database_url())
+storage = "PostgreSQL" if engine.name == "postgresql" else "SQLite"
 
 
 class Base(DeclarativeBase):
@@ -62,7 +59,10 @@ class Setting(Base):
     value: Mapped[dict] = mapped_column(JSON)
 
 
-Base.metadata.create_all(engine)
+if engine.name == "sqlite":
+    Base.metadata.create_all(engine)
+else:
+    check_postgres(engine)
 
 
 def local_only(request: Request):
@@ -139,7 +139,7 @@ def now():
 
 @app.get("/api/health")
 def health() -> dict:
-    return dict(status="ok", today=now().date(), model=artifact_ready())
+    return dict(status="ok", today=now().date(), model=artifact_ready(), database=storage)
 
 
 @app.get("/api/farms")
@@ -475,6 +475,7 @@ class Reference(Input):
 
 
 class AdminView(BaseModel):
+    database: str
     inventory: dict
     model: dict
     config: Config
@@ -498,6 +499,7 @@ def info(s: DB) -> AdminView:
         )
     cfg = s.get(Setting, "config")
     return AdminView(
+        database=storage,
         inventory=inventory,
         model=report(),
         loaded=artifact_ready(),

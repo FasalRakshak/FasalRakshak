@@ -19,6 +19,7 @@ def test_reuse_and_fallback(monkeypatch, tmp_path):
             FASAL_ADMIN="test-only",
             FASAL_NO_BROWSER="1",
         )
+        monkeypatch.setenv("FASAL_DB", env["FASAL_DB"])
         code = f"from scripts import launch;launch.range=lambda *a: {ports} if len(a)==2 else range(*a);launch.launch()"
         proc = subprocess.Popen([sys.executable, "-c", code], env=env)
         try:

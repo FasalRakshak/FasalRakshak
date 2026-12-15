@@ -8,3 +8,6 @@ scikit-learn==1.7.2
 joblib==1.5.2
 anyio==4.10.0
 scipy==1.17.1
+psycopg[binary]==3.3.10
+certifi==2026.11.20
+pywin32==312; sys_platform == "win32"

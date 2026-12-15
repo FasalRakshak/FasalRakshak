@@ -23,3 +23,5 @@ Launcher update verified against the running server. Repeated starts reuse the e
 15 December 2026. Liquid Glass redesign verified on all pages at desktop and mobile Chrome widths. Previous checkpoint 0022ba7. See DESIGN_SYSTEM.md and TESTING.md. Refresh an existing tab to load the new assets. No backend, model, API or database changes.
 
 15 December 2026. Sunset farm refresh completed after checkpoint 3dbc904. Shared 25 px backdrop blur, pill actions and responsive weather metrics are documented in DESIGN_SYSTEM.md. The build, 11 backend tests and both Chrome workflows passed. Start the app with start.bat or reload an open tab. Use the printed local URL when multiple copies are running.
+
+15 December 2026. Supabase integration verified after checkpoint 4fc1656. Use start.bat and check for PostgreSQL workspace. START_OFFLINE.bat opens the independent SQLite copy. See SUPABASE.md. No synchronization or public deployment.

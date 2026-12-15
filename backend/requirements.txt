@@ -10,3 +10,6 @@ pytest==8.4.2
 playwright==1.55.0
 ruff==0.13.0
 anyio==4.10.0
+psycopg[binary]==3.3.10
+certifi==2026.11.20
+pywin32==312; sys_platform == "win32"

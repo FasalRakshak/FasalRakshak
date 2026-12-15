@@ -9,7 +9,7 @@ flowchart LR
  M --> J[Saved pipeline and reports]
  UI[React forms and views] --> API[FastAPI validation]
  J --> API
- API <--> DB[(SQLite)]
+ API <--> DB[(Supabase PostgreSQL or local SQLite)]
  API --> F[Calendar and risk rules]
  API --> E[Financial calculator]
  API -->|Optional coordinates| W[Open-Meteo]

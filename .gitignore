@@ -12,3 +12,5 @@ dist/
 .tools/
 *.png
 *.tsbuildinfo
+supabase/.temp/
+supabase/.branches/

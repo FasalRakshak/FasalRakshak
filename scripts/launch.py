@@ -11,13 +11,17 @@ from pathlib import Path
 
 import uvicorn
 
+from backend.database import database_identity
+
 HOST = "127.0.0.1"
 
 
 def instance_id():
     # Vite's index references hashed assets. Distinguish builds and extracted folders.
     index = Path("frontend/dist/index.html").resolve()
-    return hashlib.sha256(bytes(index) + b"\0" + index.read_bytes()).hexdigest()
+    return hashlib.sha256(
+        bytes(index) + b"\0" + index.read_bytes() + database_identity()
+    ).hexdigest()
 
 
 def running(port):

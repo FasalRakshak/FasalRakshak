@@ -7,7 +7,7 @@ FasalRakshak | Windows 64-bit | Private college team copy
    Keep the internet connected during installation. It starts the app automatically.
 4. If the browser does not open, use the exact address printed in the window.
    Keep the command window open. Press Ctrl+C there to stop.
-5. On later runs double-click start.bat. Core demo works offline.
+5. On later runs double-click start.bat. The default SQLite demo works offline. For Supabase see docs/SUPABASE.md.
 
 Use example inputs > Save farm > Find suitable crops.
 Try 21 C, 82% humidity and 203 mm rain, then select rice.

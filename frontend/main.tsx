@@ -131,6 +131,7 @@ function App() {
     [success, ok] = useState(""),
     [adding, add] = useState(false),
     [demo, fill] = useState(false);
+  const [database, setDatabase] = useState("");
   const [panel, setPanel] = useState<"alerts" | "remove" | null>(null);
   const [removeName, setRemoveName] = useState("");
   const close = () => setPanel(null);
@@ -187,6 +188,9 @@ function App() {
     localStorage.farm = n;
   }
   useEffect(() => {
+    api("health")
+      .then((status) => setDatabase(status.database || "SQLite"))
+      .catch(() => setDatabase(""));
     run(() => load());
   }, []);
   const f = w?.profile,
@@ -1107,8 +1111,8 @@ function App() {
           </button>
         </div>
         <p>
-          API online · Model {info.loaded ? "loaded" : "unavailable"} · SQLite
-          local workspace
+          API online · Model {info.loaded ? "loaded" : "unavailable"} ·{" "}
+          {info.database || "SQLite"} workspace
         </p>
         <label className="task">
           <input
@@ -1351,7 +1355,7 @@ function App() {
             <b>{f?.farmer || "FasalRakshak"}</b>
             <span>
               <i />
-              Local workspace
+              {database ? database + " workspace" : "Workspace"}
             </span>
           </div>
         </footer>
@@ -1375,7 +1379,7 @@ function App() {
           </h2>
           <span className="today">
             <CalendarDays size={16} />
-            {w?.today ? day(w.today) : "Local workspace"}
+            {w?.today ? day(w.today) : "Farm workspace"}
           </span>
           {id > 0 && (
             <div className="switchers">

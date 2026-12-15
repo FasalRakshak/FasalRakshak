@@ -1,6 +1,6 @@
 # Windows setup
 
-The prepared workspace is D:\FasalRakshak. Double-click start.bat. Keep its window open. The first launch creates data/admin.key. Open that file privately in a text editor to unlock Administration. Stop the server with Ctrl+C. Use the printed URL. The launcher checks the folder and frontend build before reusing a running server. A different copy can open on ports 8001-8009.
+The prepared workspace is D:\FasalRakshak. Double-click start.bat. Keep its window open. The first launch creates data/admin.key. Open that file privately in a text editor to unlock Administration. Stop the server with Ctrl+C. Use the printed URL. See [Supabase setup](SUPABASE.md) for online storage, credential handling and offline mode. The launcher checks the database, folder and frontend build before reusing a running server. A different copy can open on ports 8001-8009.
 
 ## Rebuild
 

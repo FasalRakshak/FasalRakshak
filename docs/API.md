@@ -4,7 +4,7 @@ Base http://127.0.0.1:8000/api. JSON bodies, ISO dates, successful responses use
 
 | Method and path | Request → result |
 |---|---|
-| GET /health | status, IST date and model availability |
+| GET /health | status, IST date, model availability and database type |
 | GET /farms | array of id and profile |
 | POST /farms, PUT /farms/{fid} | full Profile → saved id and profile |
 | GET /farms/{fid} | profile, cycles with schedules, entries, alerts keyed by cycle, date and training ranges |

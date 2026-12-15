@@ -37,3 +37,9 @@ The production build and 11 backend tests passed. The isolated Chrome walkthroug
 ## Navigation and scroll review, 15 December 2026
 
 Chrome tests now allow native scrollbar rendering so the app must hide tracks itself. The run passed all 11 backend tests, the production build and desktop and mobile workflows. Checks cover single-line labels, sidebar overflow, hidden tracks, wheel scrolling at 1280 by 560 and arrow-key scrolling in the confusion matrix. Inspected desktop screenshots at 1440 and 1061 px and the open menu at 390 px.
+
+## PostgreSQL verification, 15 December 2026
+
+The normal run_tests.bat passed 13 tests, the production build and Chrome at 1440 and 390 px using isolated SQLite. Credential tests cover the session pooler URI, host restrictions, DPAPI round trip and failure on unreadable credentials. A disposable PostgreSQL 16 cluster passed the ten application tests with an isolated test database. Verified a second restricted login, import equality and refusal of duplicates. The CLI security advisor ran on the disposable instance with simulated Supabase client roles.
+
+On the hosted PostgreSQL 17 project, verified TLS, RLS and lack of client SELECT privileges on each table. Checked that the runtime login cannot create databases or roles and does not bypass RLS. Verified a rolled-back settings write and compared the approved imported records with the original snapshot after reconnecting. Read-only browser checks opened Plan, Manage, Monitor, Predict, Act, Assess and Reports on the connected backend. Tests do not automatically run against hosted data.
