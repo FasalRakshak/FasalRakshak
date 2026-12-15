@@ -69,10 +69,44 @@ export function useConditions(
       last = Date.now();
       patch({ loading: true, issue: undefined });
       // Weather can update alerts even if a station is slow or unavailable.
+      async function browserForecast(target: string, data: Row) {
+        const { latitude: lat, longitude: lon } = data.browser;
+        if (
+          closed ||
+          lat !== snapshot?.profile.lat ||
+          lon !== snapshot?.profile.lon
+        )
+          throw Error("Farm changed. Please reload.");
+        let report;
+        try {
+          const response = await fetch(
+            "https://api.open-meteo.com/v1/forecast?" +
+              new URLSearchParams(data.browser),
+            {
+              credentials: "omit",
+              referrerPolicy: "no-referrer",
+              signal: AbortSignal.timeout(12000),
+            },
+          );
+          if (!response.ok) throw Error();
+          report = await response.json();
+        } catch {
+          throw Error(
+            "Open-Meteo is unavailable. Retry later or enter a manual reading in Monitor.",
+          );
+        }
+        if (closed) throw Error("Farm changed.");
+        return api(target, { lat, lon, report, previous: data.previous });
+      }
       async function weather() {
         if (!cycle) return;
         const mode = automatic ? "automatic=true" : "refresh=true";
-        const entry = await api("cycles/" + cycle + "/weather?" + mode, {});
+        const endpoint =
+          "cycles/" + cycle + "/weather?" + mode + "&allow_browser=true";
+        const first = await api(endpoint, {});
+        const entry = first.browser
+          ? await browserForecast(endpoint, first)
+          : first;
         if (closed || latest.current !== snapshot) return;
         const saved = snapshot?.entries.find(
           (e: Row) => e.cycle === cycle && e.kind === "weather",
@@ -91,7 +125,20 @@ export function useConditions(
           path + "/conditions?automatic=" + automatic + "&preview=" + !cycle,
           {},
         );
-        patch({ air: data.air, weather: data.weather });
+        patch({ air: data.air });
+        if (data.browser) {
+          try {
+            const preview = await browserForecast(
+              path + "/preview?automatic=" + automatic,
+              data,
+            );
+            patch({ weather: preview });
+            return;
+          } catch (error) {
+            return error instanceof Error ? error.message : data.error;
+          }
+        }
+        patch({ weather: data.weather });
         return data.error as string | undefined;
       }
       const requests = await Promise.allSettled([weather(), atmosphere()]);

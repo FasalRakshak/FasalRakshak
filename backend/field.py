@@ -79,8 +79,8 @@ def matches(data, profile):
     ) == (profile["lat"], profile["lon"])
 
 
-def fetch(lat, lon, today):
-    params = dict(
+def forecast_params(lat, lon):
+    return dict(
         latitude=lat,
         longitude=lon,
         timezone="Asia/Kolkata",
@@ -88,11 +88,26 @@ def fetch(lat, lon, today):
         daily="temperature_2m_max,temperature_2m_min,rain_sum",
         forecast_days=5,
     )
+
+
+def fetch(lat, lon, today):
     data = (
-        httpx.get("https://api.open-meteo.com/v1/forecast", params=params, timeout=6)
+        httpx.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params=forecast_params(lat, lon),
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "FasalRakshak/1.0 (college demo)",
+            },
+            timeout=10,
+        )
         .raise_for_status()
         .json()
     )
+    return parse_forecast(data, lat, lon, today)
+
+
+def parse_forecast(data, lat, lon, today):
     c = data["current"]
     d = data["daily"]
     stamp = datetime.fromisoformat(c["time"])

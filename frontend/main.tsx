@@ -1090,6 +1090,7 @@ function App() {
           </div>
           {wx ? (
             <>
+              {!c && <Weather data={wx} preview />}
               {c ? (
                 <p>{alert.status}</p>
               ) : (

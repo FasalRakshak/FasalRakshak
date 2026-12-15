@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -412,10 +413,51 @@ def fetch_weather(f):
         TypeError,
         IndexError,
         OverflowError,
-    ):
+    ) as exc:
+        status = (
+            exc.response.status_code
+            if isinstance(exc, httpx.HTTPStatusError)
+            else type(exc).__name__
+        )
+        logging.getLogger("uvicorn.error").warning(
+            "Open-Meteo forecast failed (%s)", status
+        )
         raise HTTPException(
             503, "Forecast unavailable. Retry or enter a manual reading."
         ) from None
+
+
+class BrowserForecast(Coordinates):
+    report: dict
+    previous: int | None = None
+
+
+def browser_reading(f, reading):
+    if (f["lat"], f["lon"]) != (reading.lat, reading.lon):
+        raise HTTPException(409, "Farm location changed. Refresh the page.")
+    try:
+        data = reading.report
+        if (
+            data["utc_offset_seconds"] != 19800
+            or data["current_units"]["temperature_2m"] != "°C"
+        ):
+            raise ValueError()
+        if air.distance(reading.lat, reading.lon, data) > 50:
+            raise ValueError()
+        result = field.parse_forecast(data, reading.lat, reading.lon, now().date())
+        result["via"] = "browser"
+        return result
+    except (KeyError, ValueError, TypeError, IndexError, OverflowError, AttributeError):
+        raise HTTPException(
+            422, "Weather data is incomplete or outdated. Try again later."
+        ) from None
+
+
+@app.post("/api/farms/{fid}/preview")
+def browser_preview(
+    fid: int, reading: BrowserForecast, s: DB, automatic: bool = True
+) -> dict:
+    return browser_reading(online_profile(s, fid, automatic), reading)
 
 
 # Small per-process cache for model air data and pre-cycle weather previews.
@@ -438,6 +480,9 @@ def conditions(fid: int, s: DB, automatic: bool = True, preview: bool = False) -
                 result["weather"] = fetch_weather(profile)
             except HTTPException as exc:
                 result["error"] = exc.detail
+                result["browser"] = field.forecast_params(
+                    profile["lat"], profile["lon"]
+                )
         if len(_cache) >= 128:
             _cache.pop(next(iter(_cache)), None)
         _cache[key] = (monotonic(), result)
@@ -465,8 +510,13 @@ def current_cycle(s, fid, cid):
 
 @app.post("/api/cycles/{cid}/weather")
 def weather(
-    cid: int, s: DB, automatic: bool = False, refresh: bool = False
-) -> EntryView:
+    cid: int,
+    s: DB,
+    automatic: bool = False,
+    refresh: bool = False,
+    allow_browser: bool = False,
+    payload: dict | None = None,
+) -> EntryView | dict:
     fid = get(s, Cycle, cid).farm
     f = online_profile(s, fid, automatic)
     if automatic:
@@ -488,7 +538,25 @@ def weather(
             return last
     # Release the database connection during external I/O. Recheck before writing.
     s.rollback()
-    data = fetch_weather(f)
+    if payload:
+        try:
+            fallback = BrowserForecast.model_validate(payload)
+        except ValueError:
+            raise HTTPException(422, "Invalid forecast response.") from None
+        if fallback.previous != last_id:
+            raise HTTPException(
+                409, "Weather changed during refresh. Reload to see the latest reading."
+            )
+        data = browser_reading(f, fallback)
+    else:
+        try:
+            data = fetch_weather(f)
+        except HTTPException:
+            if not allow_browser:
+                raise
+            return dict(
+                browser=field.forecast_params(f["lat"], f["lon"]), previous=last_id
+            )
     fresh = online_profile(s, fid, automatic, lock=True)
     if (fresh["lat"], fresh["lon"]) != (f["lat"], f["lon"]):
         raise HTTPException(409, "Farm location changed. Please refresh.")

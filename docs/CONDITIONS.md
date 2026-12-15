@@ -27,3 +27,7 @@ The following station sources are optional. Either can be used independently.
 Run **CONNECT_STATIONS.bat** after installation. Paste one or both provider keys in the masked fields and choose **Verify and save**. Leave an existing key blank to keep it. Refresh in Monitor. To replace an exposed key, regenerate it at the provider, verify the replacement here and update any other clients using that key. Never paste keys into chat or commit them.
 
 Windows protects the local key file, data/stations.bin, for the current user with DPAPI. Each installation needs its own credentials. The backend can also read OPENAQ_API_KEY and DATAGOVIN_API_KEY from its process environment, which take precedence. No keys are embedded in the web client, farm records or distribution archive. Keep HTTP debug logging off because the government API uses a key in the query. Farm names and farmer names are never sent to these providers.
+
+## Hosted forecast recovery
+
+If the server cannot fetch a forecast, the app can request the same Open-Meteo forecast directly in the browser. The provider sees the browser's network address and saved farm coordinates. No application credentials are sent. The backend checks the coordinates, date, timestamp and forecast values before display or storage. A preview displays temperature and humidity before a crop cycle starts. Manual readings still take priority for automatic updates.

@@ -362,3 +362,54 @@ def test_pending_forecast_does_not_override_changes(monkeypatch):
 
     monkeypatch.setattr(field, "fetch", concurrent_manual)
     assert c.post(base + "weather?refresh=true").json()["data"]["source"] == "Manual"
+
+
+def test_browser_weather_fallback(monkeypatch):
+    from datetime import timedelta
+    from backend.main import now, air
+
+    url, j = plant()
+    point = dict(lat=18.52, lon=73.86)
+    c.put(url, json=dict(farm, **point, auto_weather=True))
+
+    def unavailable(*args):
+        raise field.httpx.TimeoutException("test")
+
+    monkeypatch.setattr(field, "fetch", unavailable)
+    monkeypatch.setattr(air, "fetch", lambda profile: {})
+    first = c.post(url + "/conditions?preview=true").json()
+    assert first["browser"]["latitude"] == point["lat"]
+    t = now().replace(tzinfo=None)
+    report = dict(
+        latitude=point["lat"],
+        longitude=point["lon"],
+        utc_offset_seconds=19800,
+        current_units={"temperature_2m": "°C"},
+        current=dict(
+            time=t.isoformat(),
+            temperature_2m=24,
+            relative_humidity_2m=61,
+            wind_speed_10m=4,
+            rain=0,
+        ),
+        daily=dict(
+            time=[str(t.date() + timedelta(days=i)) for i in range(5)],
+            temperature_2m_min=[17] * 5,
+            temperature_2m_max=[29] * 5,
+            rain_sum=[0] * 5,
+        ),
+    )
+    payload = dict(**point, report=report)
+    assert c.post(url + "/preview", json=payload).json()["temperature"] == 24
+    assert c.post(url + "/preview", json=dict(payload, lat=20)).status_code == 409
+    assert (
+        c.post(
+            url + "/preview", json=dict(payload, report=dict(report, latitude=0))
+        ).status_code
+        == 422
+    )
+    endpoint = f"/api/cycles/{j}/weather?automatic=true&allow_browser=true"
+    assert "browser" in c.post(endpoint, json={}).json()
+    assert c.post(endpoint, json=payload).json()["data"]["humidity"] == 61
+    c.post(f"/api/cycles/{j}/manual", json=dict(rain=12, humidity=80, temperature=23))
+    assert c.post(endpoint, json=payload).json()["data"]["source"] == "Manual"
